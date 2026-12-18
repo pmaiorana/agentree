@@ -250,10 +250,13 @@ test('connect: each row below the shared ancestors says how its pair is related'
   tree.people.push(P('ada', 'Ada Bianchi', 'f'));
   tree.families.push({ id: 'f-anna', partners: ['anna'], children: ['ada'] });
   const M = buildModel(tree);
-  const rows = (a, b) => kinLayout(M, kinStretches(M, id(M, a), id(M, b))).kin.map(k => [k.a.n.id, k.b.n.id, k.text]);
+  const rows = (a, b) => kinLayout(M, kinStretches(M, id(M, a), id(M, b))).kin.map(k => [k.a && k.a.n.id, k.b && k.b.n.id, k.text]);
   assert.deepEqual(rows('marco', 'anna'), [['luca', 'sara', 'siblings'], ['marco', 'anna', 'first cousins']]);
-  // Once removed: Ada's row has no one beside her, so no label.
-  assert.deepEqual(rows('marco', 'ada'), [['luca', 'sara', 'siblings'], ['marco', 'anna', 'first cousins']]);
+  // Once removed: Ada's row has no one beside her, and says so, on whichever side she is.
+  assert.deepEqual(rows('marco', 'ada'), [['luca', 'sara', 'siblings'], ['marco', 'anna', 'first cousins'], [null, 'ada', 'once removed']]);
+  assert.deepEqual(rows('ada', 'marco'), [['sara', 'luca', 'siblings'], ['anna', 'marco', 'first cousins'], ['ada', null, 'once removed']]);
+  // Uncle and nephew are not cousins: no "removed".
+  assert.deepEqual(rows('luca', 'anna'), [['luca', 'sara', 'siblings']]);
   // Luca's sons by two wives share one parent.
   assert.deepEqual(rows('marco', 'ugo'), [['marco', 'ugo', 'half-siblings']]);
   // Straight down a line: no pairs.
@@ -284,7 +287,12 @@ test('connect: every step is a real parent, child or marriage, and no two cards 
     const K = kinLayout(M, p), at = K.cards.map(k => k.c + ',' + k.y);
     assert.equal(new Set(at).size, at.length, who + ': two cards in one place');
     for (const w of K.weds) assert.ok(w.a.y === w.b.y && w.b.c - w.a.c === 1, who + ': marriage not side by side');
-    for (const k of K.kin) assert.ok(k.a.y === k.b.y && k.b.c - k.a.c === 1, who + ': kin label not between a side-by-side pair');
+    for (const k of K.kin) {
+      assert.ok(k.a || k.b, who + ': kin label with no card');
+      if (k.a) assert.equal(k.a.c, k.c, who + ': kin label not beside its left card');
+      if (k.b) assert.equal(k.b.c, k.c + 1, who + ': kin label not beside its right card');
+      if (k.a && k.b) assert.equal(k.a.y, k.b.y, who + ': kin pair not in one row');
+    }
   }
   // First cousins: both lines up to the shared couple, who sit over them, the husband on the left.
   const K = kinLayout(M, kinStretches(M, id(M, 'marco'), id(M, 'anna')));

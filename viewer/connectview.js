@@ -32,7 +32,7 @@ function drawRelated() {
   const KIN = Math.max(small ? 106 : 116, ...K.kin.map(k => k.text.length * 6.3 + 40));
   // A marriage, or a row of cousins, needs a wider gap, for its label.
   const at = [0];
-  for (let c = 1; c < K.cols; c++) at[c] = at[c - 1] + W + (K.weds.some(w => w.b.c === c) ? WED : K.kin.some(k => k.b.c === c) ? KIN : GAP);
+  for (let c = 1; c < K.cols; c++) at[c] = at[c - 1] + W + (K.weds.some(w => w.b.c === c) ? WED : K.kin.some(k => k.c + 1 === c) ? KIN : GAP);
   // Room above the top row for "View in tree" over a lone shared ancestor.
   const PAD = K.tops.some(t => t.a.y === 0 && t.a === t.b) ? 38 : 0;
   const X = c => Number.isInteger(c) ? at[c] : (at[c - .5] + at[c + .5]) / 2, mid = k => X(k.c) + W / 2, Y = k => k.y * ROW + PAD;
@@ -43,7 +43,12 @@ function drawRelated() {
     return "<path d='M" + px + ' ' + py + 'V' + (y - 15) + 'H' + x + 'V' + y + "'/>";
   });
   K.lines.filter(l => l.top.length > 1).forEach(({ top: [p, q] }) => d.push("<path d='M" + (X(p.c) + W) + ' ' + (Y(p) + H / 2) + 'H' + X(q.c) + "'/>"));
-  K.kin.forEach(k => d.push("<path class='kin' d='M" + (X(k.a.c) + W + 4) + ' ' + (Y(k.a) + H / 2) + 'H' + (X(k.b.c) - 4) + "'/>"));
+  // A kin label sits in the gap between columns k.c and k.c + 1; its dotted line reaches only the cards in its row.
+  const kinAt = k => ({ x0: X(k.c) + W, x1: X(k.c + 1), y: Y(k.a || k.b) + H / 2 });
+  K.kin.forEach(k => {
+    const { x0, x1, y } = kinAt(k), m = (x0 + x1) / 2;
+    d.push("<path class='kin' d='M" + (k.a ? x0 + 4 : m) + ' ' + y + 'H' + (k.b ? x1 - 4 : m) + "'/>");
+  });
   K.weds.forEach(w => d.push("<path class='wed' d='M" + (X(w.a.c) + W) + ' ' + (Y(w.a) + H / 2) + 'H' + X(w.b.c) + "'/>"));
   chart.style.width = at[K.cols - 1] + W + 'px';
   chart.style.height = (K.rows - 1) * ROW + H + PAD + 'px';
@@ -53,7 +58,7 @@ function drawRelated() {
       "' style='--c:" + segColor(k.part) + ';left:' + X(k.c) + 'px;top:' + Y(k) + 'px;width:' + W + 'px;height:' + H + "px'><b>" + esc(k.n.n) +
       '</b><span>' + esc(lifeLine(k.n)) + '</span></button>').join('') +
     K.weds.map(w => "<span class='rel-wed' style='left:" + (X(w.a.c) + W + X(w.b.c)) / 2 + 'px;top:' + (Y(w.a) + H / 2) + "px'>" + (w.unwed ? 'partners' : 'married') + '</span>').join('') +
-    K.kin.map(k => "<span class='rel-kin' style='left:" + (X(k.a.c) + W + X(k.b.c)) / 2 + 'px;top:' + (Y(k.a) + H / 2) + "px'>" + esc(k.text) + '</span>').join('') +
+    K.kin.map(k => { const { x0, x1, y } = kinAt(k); return "<span class='rel-kin' style='left:" + (x0 + x1) / 2 + 'px;top:' + y + "px'>" + esc(k.text) + '</span>'; }).join('') +
     // On the line between a shared couple; over a lone shared ancestor.
     K.tops.map(t => {
       const pair = t.a !== t.b, at = pair ? 'left:' + (X(t.a.c) + W + X(t.b.c)) / 2 + 'px;top:' + (Y(t.a) + H / 2) : 'left:' + mid(t.a) + 'px;top:' + (Y(t.a) - 8);

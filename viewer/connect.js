@@ -1,6 +1,6 @@
 // How two people are connected: the path between them, in words, and where each card goes on its chart.
 // No DOM, so it runs in the page and in Node tests. Ported from a working family-tree site and made general.
-import { kinTerm, bySex } from './model.js';
+import { kinTerm, bySex, TIMES } from './model.js';
 
 // Each person's children by blood, worked out once per model.
 const kidsCache = new WeakMap();
@@ -133,8 +133,15 @@ export function kinLayout(M, stretches) {
         side.slice(1).forEach((k, i) => lines.push({ top: [k], kid: side[i] }));
         lines.push({ top: heads, kid: side[side.length - 1] });
       });
-      // l[i] is r.a - i generations below the ancestor, t[i] is r.b - i.
-      for (let g = 1; g <= Math.min(r.a, r.b); g++) kin.push({ a: l[r.a - g], b: t[r.b - g], text: kinTerm({ a: g, b: g, half: r.half }) + 's' });
+      // l[i] is r.a - i generations below the ancestor, t[i] is r.b - i. `c` is the left column; a or b is
+      // null on a row with one card.
+      const both = Math.min(r.a, r.b);
+      for (let g = 1; g <= both; g++) kin.push({ a: l[r.a - g], b: t[r.b - g], c: col, text: kinTerm({ a: g, b: g, half: r.half }) + 's' });
+      // Cousins a generation or more apart: each row past the last pair is one more "removed".
+      if (both >= 2) for (let g = both + 1; g <= Math.max(r.a, r.b); g++) {
+        const rm = (TIMES[g - both] || g - both + ' times') + ' removed';
+        kin.push({ a: g <= r.a ? l[r.a - g] : null, b: g <= r.b ? t[r.b - g] : null, c: col, text: rm });
+      }
       end = t[0];
       col++;
     }
