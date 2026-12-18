@@ -33,8 +33,8 @@ function drawRelated() {
   // A marriage, or a row of cousins, needs a wider gap, for its label.
   const at = [0];
   for (let c = 1; c < K.cols; c++) at[c] = at[c - 1] + W + (K.weds.some(w => w.b.c === c) ? WED : K.kin.some(k => k.b.c === c) ? KIN : GAP);
-  // Room above the top row for "Center the tree here".
-  const PAD = K.tops.some(t => t.a.y === 0) ? 34 : 0;
+  // Room above the top row for "View in tree".
+  const PAD = K.tops.some(t => t.a.y === 0) ? 38 : 0;
   const X = c => Number.isInteger(c) ? at[c] : (at[c - .5] + at[c + .5]) / 2, mid = k => X(k.c) + W / 2, Y = k => k.y * ROW + PAD;
   const d = K.lines.map(({ top, kid }) => {
     const y = Y(kid), x = mid(kid);
@@ -54,8 +54,8 @@ function drawRelated() {
       '</b><span>' + esc(lifeLine(k.n)) + '</span></button>').join('') +
     K.weds.map(w => "<span class='rel-wed' style='left:" + (X(w.a.c) + W + X(w.b.c)) / 2 + 'px;top:' + (Y(w.a) + H / 2) + "px'>" + (w.unwed ? 'partners' : 'married') + '</span>').join('') +
     K.kin.map(k => "<span class='rel-kin' style='left:" + (X(k.a.c) + W + X(k.b.c)) / 2 + 'px;top:' + (Y(k.a) + H / 2) + "px'>" + esc(k.text) + '</span>').join('') +
-    K.tops.map(t => "<button type='button' class='rel-centre' data-centre='" + t.n.uid + "' style='left:" + (X(t.a.c) + X(t.b.c) + W) / 2 + 'px;top:' + (Y(t.a) - 6) +
-      "px'>Center the tree here</button>").join('');
+    K.tops.map(t => "<button type='button' class='rel-centre' data-centre='" + t.n.uid + "' style='left:" + (X(t.a.c) + X(t.b.c) + W) / 2 + 'px;top:' + (Y(t.a) - 8) +
+      "px'>View in tree</button>").join('');
   $('relBody').scrollTo(0, 0);
 }
 // Names under the two boxes. An empty box offers the person the tree is from.
