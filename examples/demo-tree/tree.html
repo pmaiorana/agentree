@@ -107,6 +107,7 @@ html.no-select,html.no-select *{-webkit-user-select:none!important;user-select:n
 .rel-card.end{background:color-mix(in srgb,var(--c) 14%,var(--card));border-color:var(--c);border-width:2px 2px 2px;border-top-width:3px}
 .rel-wed{position:absolute;transform:translate(-50%,-100%);font-size:11.5px;font-weight:600;color:var(--ink-2);padding-bottom:3px}
 .rel-centre{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-size:11.5px;line-height:1;padding:5px 10px}
+.rel-centre.pair{transform:translate(-50%,-50%)}
 .rel-chart path.kin{stroke:var(--ink-3);stroke-width:1.5;stroke-dasharray:0 5;stroke-linecap:round}
 .rel-kin{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:11px;letter-spacing:.01em;line-height:1;color:var(--ink-2);background:var(--surface);border:1px solid var(--rule);border-radius:999px;padding:4px 9px}
 @media (max-width:700px){#relDlg{max-width:none;width:100%;min-width:0;height:100%;max-height:none;margin:0;border-radius:0}.rel-top{padding:14px 14px 12px}.rel-body{padding:16px 14px 24px}.rel-pick input{font-size:16px}.rel-say h3{font-size:19px}}
@@ -2028,12 +2029,12 @@ function drawRelated() {
   const small = innerWidth <= 720, W = small ? 150 : 180, H = 62, GAP = small ? 20 : 28, ROW = H + 30, WED = 76;
   const K = kinLayout(M, path);
   // Wide enough for the longest kin label's pill and a bit of dotted line each side.
-  const KIN = Math.max(small ? 96 : 116, ...K.kin.map(k => k.text.length * 6.3 + 40));
+  const KIN = Math.max(small ? 106 : 116, ...K.kin.map(k => k.text.length * 6.3 + 40));
   // A marriage, or a row of cousins, needs a wider gap, for its label.
   const at = [0];
   for (let c = 1; c < K.cols; c++) at[c] = at[c - 1] + W + (K.weds.some(w => w.b.c === c) ? WED : K.kin.some(k => k.b.c === c) ? KIN : GAP);
-  // Room above the top row for "View in tree".
-  const PAD = K.tops.some(t => t.a.y === 0) ? 38 : 0;
+  // Room above the top row for "View in tree" over a lone shared ancestor.
+  const PAD = K.tops.some(t => t.a.y === 0 && t.a === t.b) ? 38 : 0;
   const X = c => Number.isInteger(c) ? at[c] : (at[c - .5] + at[c + .5]) / 2, mid = k => X(k.c) + W / 2, Y = k => k.y * ROW + PAD;
   const d = K.lines.map(({ top, kid }) => {
     const y = Y(kid), x = mid(kid);
@@ -2053,8 +2054,11 @@ function drawRelated() {
       '</b><span>' + esc(lifeLine(k.n)) + '</span></button>').join('') +
     K.weds.map(w => "<span class='rel-wed' style='left:" + (X(w.a.c) + W + X(w.b.c)) / 2 + 'px;top:' + (Y(w.a) + H / 2) + "px'>" + (w.unwed ? 'partners' : 'married') + '</span>').join('') +
     K.kin.map(k => "<span class='rel-kin' style='left:" + (X(k.a.c) + W + X(k.b.c)) / 2 + 'px;top:' + (Y(k.a) + H / 2) + "px'>" + esc(k.text) + '</span>').join('') +
-    K.tops.map(t => "<button type='button' class='rel-centre' data-centre='" + t.n.uid + "' style='left:" + (X(t.a.c) + X(t.b.c) + W) / 2 + 'px;top:' + (Y(t.a) - 8) +
-      "px'>View in tree</button>").join('');
+    // On the line between a shared couple; over a lone shared ancestor.
+    K.tops.map(t => {
+      const pair = t.a !== t.b, at = pair ? 'left:' + (X(t.a.c) + W + X(t.b.c)) / 2 + 'px;top:' + (Y(t.a) + H / 2) : 'left:' + mid(t.a) + 'px;top:' + (Y(t.a) - 8);
+      return "<button type='button' class='rel-centre" + (pair ? ' pair' : '') + "' data-centre='" + t.n.uid + "' style='" + at + "px'>View in tree</button>";
+    }).join('');
   $('relBody').scrollTo(0, 0);
 }
 // Names under the two boxes. An empty box offers the person the tree is from.
