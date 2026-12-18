@@ -79,16 +79,7 @@ export function kinWords(M, a, b, stretches) {
   if (stretches.length === 1) {
     const r = M.blood(a, b);
     if (r.a === 0 && r.b === 0) return { head: 'That’s the same person', say: '' };
-    if (r.a > 1 && r.b > 1) {
-      const plural = r.ancs.length > 1;
-      const ancestors = r.ancs.map(n => n.n).join(' and ');
-      const below = plural ? 'these ancestors' : 'this ancestor';
-      return {
-        head: both + ' are ' + kinTerm(r).replace(' cousin', ' cousins'),
-        say: 'Recorded common ancestor' + (plural ? 's' : '') + ': ' + ancestors + '. ' +
-          nm(a) + ' is ' + r.a + ' generations below ' + below + '; ' + nm(b) + ' is ' + r.b + ' generations below ' + below + '.',
-      };
-    }
+    if (r.a > 1 && r.b > 1) return { head: both + ' are ' + kinTerm(r).replace(' cousin', ' cousins'), say: '' };
     if (r.a === 1 && r.b === 1) {
       const x = M.sexOf(a), y = M.sexOf(b), half = r.half ? 'half-' : '';
       const kin = x !== 'u' && x === y ? half + bySex(x, 'sisters', 'brothers') : half ? 'half-siblings' : x !== 'u' && y !== 'u' ? 'brother and sister' : 'siblings';
@@ -112,9 +103,10 @@ export function kinWords(M, a, b, stretches) {
 
 // Where everyone on the path goes: cards by column and row (a half column is the middle of two), the lines
 // from parents to a child, and the marriages. Row 0 is the top. Each card's `part` is its stretch, so each
-// family joined by a marriage can have its own colour.
+// family joined by a marriage can have its own colour. Below a shared ancestor, each row with a card on both
+// sides is labelled with how that pair is related: siblings, first cousins, second cousins.
 export function kinLayout(M, stretches) {
-  const cards = [], lines = [], weds = [];
+  const cards = [], lines = [], weds = [], kin = [];
   let col = 0, row = 0, prev = null;
   stretches.forEach(([a, b], part) => {
     const { r, left, right, mate } = bloodPath(M, a, b);
@@ -139,6 +131,8 @@ export function kinLayout(M, stretches) {
         side.slice(1).forEach((k, i) => lines.push({ top: [k], kid: side[i] }));
         lines.push({ top: heads, kid: side[side.length - 1] });
       });
+      // l[i] is r.a - i generations below the ancestor, t[i] is r.b - i.
+      for (let g = 1; g <= Math.min(r.a, r.b); g++) kin.push({ a: l[r.a - g], b: t[r.b - g], text: kinTerm({ a: g, b: g, half: r.half }) + 's' });
       end = t[0];
       col++;
     }
@@ -149,5 +143,5 @@ export function kinLayout(M, stretches) {
   });
   const min = Math.min(...cards.map(k => k.y));
   cards.forEach(k => { k.y -= min; });
-  return { cards, lines, weds, cols: col, rows: Math.max(...cards.map(k => k.y)) + 1 };
+  return { cards, lines, weds, kin, cols: col, rows: Math.max(...cards.map(k => k.y)) + 1 };
 }

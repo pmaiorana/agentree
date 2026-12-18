@@ -245,29 +245,19 @@ test('connect: the path between two people, in words', () => {
   assert.equal(kinStretches(lone, lone.byId.get('a'), lone.byId.get('b')), null);
 });
 
-test('connect: cousin explanations name the recorded ancestors and generation distances', () => {
+test('connect: each row below the shared ancestors says how its pair is related', () => {
   const tree = structuredClone(TREE);
-  tree.people.push(P('child', 'Ada Bianchi', 'f'));
-  tree.families.push({ id: 'f-anna-child', partners: ['anna'], children: ['child'] });
+  tree.people.push(P('ada', 'Ada Bianchi', 'f'));
+  tree.families.push({ id: 'f-anna', partners: ['anna'], children: ['ada'] });
   const M = buildModel(tree);
-  const words = (a, b) => kinWords(M, id(M, a), id(M, b), kinStretches(M, id(M, a), id(M, b)));
-  assert.deepEqual(words('marco', 'anna'), {
-    head: 'Marco and Anna are first cousins',
-    say: 'Recorded common ancestors: Giovanni Rossi and Maria Neri. Marco is 2 generations below these ancestors; Anna is 2 generations below these ancestors.',
-  });
-  assert.deepEqual(words('marco', 'child'), {
-    head: 'Marco and Ada are first cousins once removed',
-    say: 'Recorded common ancestors: Giovanni Rossi and Maria Neri. Marco is 2 generations below these ancestors; Ada is 3 generations below these ancestors.',
-  });
-  assert.deepEqual(words('child', 'marco'), {
-    head: 'Ada and Marco are first cousins once removed',
-    say: 'Recorded common ancestors: Giovanni Rossi and Maria Neri. Ada is 3 generations below these ancestors; Marco is 2 generations below these ancestors.',
-  });
-  // One recorded common ancestor is still useful evidence for the explanation.
-  tree.families[0].partners = ['giovanni'];
-  const single = buildModel(tree), a = id(single, 'marco'), b = id(single, 'child');
-  assert.equal(kinWords(single, a, b, kinStretches(single, a, b)).say,
-    'Recorded common ancestor: Giovanni Rossi. Marco is 2 generations below this ancestor; Ada is 3 generations below this ancestor.');
+  const rows = (a, b) => kinLayout(M, kinStretches(M, id(M, a), id(M, b))).kin.map(k => [k.a.n.id, k.b.n.id, k.text]);
+  assert.deepEqual(rows('marco', 'anna'), [['luca', 'sara', 'siblings'], ['marco', 'anna', 'first cousins']]);
+  // Once removed: Ada's row has no one beside her, so no label.
+  assert.deepEqual(rows('marco', 'ada'), [['luca', 'sara', 'siblings'], ['marco', 'anna', 'first cousins']]);
+  // Luca's sons by two wives share one parent.
+  assert.deepEqual(rows('marco', 'ugo'), [['marco', 'ugo', 'half-siblings']]);
+  // Straight down a line: no pairs.
+  assert.deepEqual(rows('giovanni', 'marco'), []);
 });
 
 test('connect: every step is a real parent, child or marriage, and no two cards share a place', () => {
@@ -289,6 +279,7 @@ test('connect: every step is a real parent, child or marriage, and no two cards 
     const K = kinLayout(M, p), at = K.cards.map(k => k.c + ',' + k.y);
     assert.equal(new Set(at).size, at.length, who + ': two cards in one place');
     for (const w of K.weds) assert.ok(w.a.y === w.b.y && w.b.c - w.a.c === 1, who + ': marriage not side by side');
+    for (const k of K.kin) assert.ok(k.a.y === k.b.y && k.b.c - k.a.c === 1, who + ': kin label not between a side-by-side pair');
   }
   // First cousins: both lines up to the shared couple, who sit over them, the husband on the left.
   const K = kinLayout(M, kinStretches(M, id(M, 'marco'), id(M, 'anna')));

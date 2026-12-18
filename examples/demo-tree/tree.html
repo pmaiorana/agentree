@@ -106,6 +106,7 @@ html.no-select,html.no-select *{-webkit-user-select:none!important;user-select:n
 .rel-card span{font-size:11.5px;color:var(--ink-3)}
 .rel-card.end{background:color-mix(in srgb,var(--c) 14%,var(--card));border-color:var(--c);border-width:2px 2px 2px;border-top-width:3px}
 .rel-wed{position:absolute;transform:translate(-50%,-100%);font-size:11.5px;font-weight:600;color:var(--ink-2);padding-bottom:3px}
+.rel-kin{position:absolute;transform:translate(-50%,-50%);font-size:11.5px;line-height:1.25;text-align:center;color:var(--ink-2)}
 @media (max-width:700px){#relDlg{max-width:none;width:100%;min-width:0;height:100%;max-height:none;margin:0;border-radius:0}.rel-top{padding:14px 14px 12px}.rel-body{padding:16px 14px 24px}.rel-pick input{font-size:16px}.rel-say h3{font-size:19px}}
 /* Tree or fan. */
 .views{display:inline-flex}
@@ -1103,16 +1104,7 @@ function kinWords(M, a, b, stretches) {
   if (stretches.length === 1) {
     const r = M.blood(a, b);
     if (r.a === 0 && r.b === 0) return { head: 'That’s the same person', say: '' };
-    if (r.a > 1 && r.b > 1) {
-      const plural = r.ancs.length > 1;
-      const ancestors = r.ancs.map(n => n.n).join(' and ');
-      const below = plural ? 'these ancestors' : 'this ancestor';
-      return {
-        head: both + ' are ' + kinTerm(r).replace(' cousin', ' cousins'),
-        say: 'Recorded common ancestor' + (plural ? 's' : '') + ': ' + ancestors + '. ' +
-          nm(a) + ' is ' + r.a + ' generations below ' + below + '; ' + nm(b) + ' is ' + r.b + ' generations below ' + below + '.',
-      };
-    }
+    if (r.a > 1 && r.b > 1) return { head: both + ' are ' + kinTerm(r).replace(' cousin', ' cousins'), say: '' };
     if (r.a === 1 && r.b === 1) {
       const x = M.sexOf(a), y = M.sexOf(b), half = r.half ? 'half-' : '';
       const kin = x !== 'u' && x === y ? half + bySex(x, 'sisters', 'brothers') : half ? 'half-siblings' : x !== 'u' && y !== 'u' ? 'brother and sister' : 'siblings';
@@ -1136,9 +1128,10 @@ function kinWords(M, a, b, stretches) {
 
 // Where everyone on the path goes: cards by column and row (a half column is the middle of two), the lines
 // from parents to a child, and the marriages. Row 0 is the top. Each card's `part` is its stretch, so each
-// family joined by a marriage can have its own colour.
+// family joined by a marriage can have its own colour. Below a shared ancestor, each row with a card on both
+// sides is labelled with how that pair is related: siblings, first cousins, second cousins.
 function kinLayout(M, stretches) {
-  const cards = [], lines = [], weds = [];
+  const cards = [], lines = [], weds = [], kin = [];
   let col = 0, row = 0, prev = null;
   stretches.forEach(([a, b], part) => {
     const { r, left, right, mate } = bloodPath(M, a, b);
@@ -1163,6 +1156,8 @@ function kinLayout(M, stretches) {
         side.slice(1).forEach((k, i) => lines.push({ top: [k], kid: side[i] }));
         lines.push({ top: heads, kid: side[side.length - 1] });
       });
+      // l[i] is r.a - i generations below the ancestor, t[i] is r.b - i.
+      for (let g = 1; g <= Math.min(r.a, r.b); g++) kin.push({ a: l[r.a - g], b: t[r.b - g], text: kinTerm({ a: g, b: g, half: r.half }) + 's' });
       end = t[0];
       col++;
     }
@@ -1173,7 +1168,7 @@ function kinLayout(M, stretches) {
   });
   const min = Math.min(...cards.map(k => k.y));
   cards.forEach(k => { k.y -= min; });
-  return { cards, lines, weds, cols: col, rows: Math.max(...cards.map(k => k.y)) + 1 };
+  return { cards, lines, weds, kin, cols: col, rows: Math.max(...cards.map(k => k.y)) + 1 };
 }
 
 // The page: draws the layout as SVG, pans and zooms, and shows a person's facts with the records behind
@@ -2026,11 +2021,11 @@ function drawRelated() {
   const words = kinWords(M, a, b, path);
   say.innerHTML = '<h3>' + esc(words.head) + '</h3>' + (words.say ? '<p>' + esc(words.say) + '</p>' : '');
   // Narrower cards on a phone, so one shared couple and both lines fit.
-  const small = innerWidth <= 720, W = small ? 150 : 180, H = 62, GAP = small ? 20 : 28, ROW = H + 30, WED = 76;
+  const small = innerWidth <= 720, W = small ? 150 : 180, H = 62, GAP = small ? 20 : 28, ROW = H + 30, WED = 76, KIN = small ? 64 : 84;
   const K = kinLayout(M, path);
-  // A marriage needs a wider gap, for its label.
+  // A marriage, or a row of cousins, needs a wider gap, for its label.
   const at = [0];
-  for (let c = 1; c < K.cols; c++) at[c] = at[c - 1] + W + (K.weds.some(w => w.b.c === c) ? WED : GAP);
+  for (let c = 1; c < K.cols; c++) at[c] = at[c - 1] + W + (K.weds.some(w => w.b.c === c) ? WED : K.kin.some(k => k.b.c === c) ? KIN : GAP);
   const X = c => Number.isInteger(c) ? at[c] : (at[c - .5] + at[c + .5]) / 2, mid = k => X(k.c) + W / 2, Y = k => k.y * ROW;
   const d = K.lines.map(({ top, kid }) => {
     const y = Y(kid), x = mid(kid);
@@ -2047,7 +2042,8 @@ function drawRelated() {
     K.cards.map(k => "<button type='button' class='rel-card" + (k.n === a || k.n === b ? ' end' : '') + "' data-go='" + k.n.uid + "' title='" + esc(k.n.n).replace(/'/g, '&#39;') +
       "' style='--c:" + segColor(k.part) + ';left:' + X(k.c) + 'px;top:' + Y(k) + 'px;width:' + W + 'px;height:' + H + "px'><b>" + esc(k.n.n) +
       '</b><span>' + esc(lifeLine(k.n)) + '</span></button>').join('') +
-    K.weds.map(w => "<span class='rel-wed' style='left:" + (X(w.a.c) + W + X(w.b.c)) / 2 + 'px;top:' + (Y(w.a) + H / 2) + "px'>" + (w.unwed ? 'partners' : 'married') + '</span>').join('');
+    K.weds.map(w => "<span class='rel-wed' style='left:" + (X(w.a.c) + W + X(w.b.c)) / 2 + 'px;top:' + (Y(w.a) + H / 2) + "px'>" + (w.unwed ? 'partners' : 'married') + '</span>').join('') +
+    K.kin.map(k => "<span class='rel-kin' style='left:" + (X(k.a.c) + W + X(k.b.c)) / 2 + 'px;top:' + (Y(k.a) + H / 2) + 'px;width:' + (X(k.b.c) - X(k.a.c) - W - 6) + "px'>" + esc(k.text) + '</span>').join('');
   $('relBody').scrollTo(0, 0);
 }
 // Names under the two boxes. An empty box offers the person the tree is from.
