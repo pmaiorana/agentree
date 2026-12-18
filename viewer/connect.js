@@ -104,9 +104,10 @@ export function kinWords(M, a, b, stretches) {
 // Where everyone on the path goes: cards by column and row (a half column is the middle of two), the lines
 // from parents to a child, and the marriages. Row 0 is the top. Each card's `part` is its stretch, so each
 // family joined by a marriage can have its own colour. Below a shared ancestor, each row with a card on both
-// sides is labelled with how that pair is related: siblings, first cousins, second cousins.
+// sides is labelled with how that pair is related: siblings, first cousins, second cousins. Each shared couple
+// (or one shared ancestor) is a `top`, where the chart offers the tree centred on them.
 export function kinLayout(M, stretches) {
-  const cards = [], lines = [], weds = [], kin = [];
+  const cards = [], lines = [], weds = [], kin = [], tops = [];
   let col = 0, row = 0, prev = null;
   stretches.forEach(([a, b], part) => {
     const { r, left, right, mate } = bloodPath(M, a, b);
@@ -127,6 +128,7 @@ export function kinLayout(M, stretches) {
       // The couple sits over the two lines, the husband on the left.
       const pair = mate && M.sexOf(peak) === 'f' ? [mate, peak] : [peak, mate];
       const heads = mate ? [put(pair[0], col, top), put(pair[1], col + 1, top)] : [put(peak, col + .5, top)];
+      tops.push({ n: heads[0].n, a: heads[0], b: heads[heads.length - 1] });
       [l, t].forEach(side => {
         side.slice(1).forEach((k, i) => lines.push({ top: [k], kid: side[i] }));
         lines.push({ top: heads, kid: side[side.length - 1] });
@@ -143,5 +145,5 @@ export function kinLayout(M, stretches) {
   });
   const min = Math.min(...cards.map(k => k.y));
   cards.forEach(k => { k.y -= min; });
-  return { cards, lines, weds, kin, cols: col, rows: Math.max(...cards.map(k => k.y)) + 1 };
+  return { cards, lines, weds, kin, tops, cols: col, rows: Math.max(...cards.map(k => k.y)) + 1 };
 }

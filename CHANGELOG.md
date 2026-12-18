@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-- Tree viewer: in "How are they related?", each row below the shared ancestors is labelled with how that pair is related (siblings, first cousins, second cousins), so a label like "first cousins once removed" can be read off the chart.
+- Tree viewer: in "How are they related?", each row below the shared ancestors is labelled with how that pair is related (siblings, first cousins, second cousins), so a label like "first cousins once removed" can be read off the chart. "Center the tree here" above the shared ancestors opens the tree centered on them.
 - Tree viewer: "How are they related?" picks any two people and charts just the line between them, through shared ancestors and through marriages, with a sentence saying how. Open it from a person's relationship label or the link under their name. Each pair has its own link (`#related/<id>/<id>`).
 - Tree viewer: "Center the tree on" (was "Start the tree from") now shows "Centered on <name> ×" in the header, which goes back to the start. The tree centered on someone has its own link (`#centered/<id>`, `#centered/<id>/<open person>`), and links pasted into an open viewer now work.
 - Tree viewer: the tree's buttons fade with their cards when you follow a line, and dragging the tree or the fan no longer selects text on the page.

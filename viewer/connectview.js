@@ -33,7 +33,9 @@ function drawRelated() {
   // A marriage, or a row of cousins, needs a wider gap, for its label.
   const at = [0];
   for (let c = 1; c < K.cols; c++) at[c] = at[c - 1] + W + (K.weds.some(w => w.b.c === c) ? WED : K.kin.some(k => k.b.c === c) ? KIN : GAP);
-  const X = c => Number.isInteger(c) ? at[c] : (at[c - .5] + at[c + .5]) / 2, mid = k => X(k.c) + W / 2, Y = k => k.y * ROW;
+  // Room above the top row for "Center the tree here".
+  const PAD = K.tops.some(t => t.a.y === 0) ? 34 : 0;
+  const X = c => Number.isInteger(c) ? at[c] : (at[c - .5] + at[c + .5]) / 2, mid = k => X(k.c) + W / 2, Y = k => k.y * ROW + PAD;
   const d = K.lines.map(({ top, kid }) => {
     const y = Y(kid), x = mid(kid);
     const px = top.reduce((t, k) => t + mid(k), 0) / top.length;
@@ -44,14 +46,16 @@ function drawRelated() {
   K.kin.forEach(k => d.push("<path class='kin' d='M" + (X(k.a.c) + W + 4) + ' ' + (Y(k.a) + H / 2) + 'H' + (X(k.b.c) - 4) + "'/>"));
   K.weds.forEach(w => d.push("<path class='wed' d='M" + (X(w.a.c) + W) + ' ' + (Y(w.a) + H / 2) + 'H' + X(w.b.c) + "'/>"));
   chart.style.width = at[K.cols - 1] + W + 'px';
-  chart.style.height = (K.rows - 1) * ROW + H + 'px';
+  chart.style.height = (K.rows - 1) * ROW + H + PAD + 'px';
   // Each family the path crosses into by marriage has its own colour.
   chart.innerHTML = "<svg aria-hidden='true'>" + d.join('') + '</svg>' +
     K.cards.map(k => "<button type='button' class='rel-card" + (k.n === a || k.n === b ? ' end' : '') + "' data-go='" + k.n.uid + "' title='" + esc(k.n.n).replace(/'/g, '&#39;') +
       "' style='--c:" + segColor(k.part) + ';left:' + X(k.c) + 'px;top:' + Y(k) + 'px;width:' + W + 'px;height:' + H + "px'><b>" + esc(k.n.n) +
       '</b><span>' + esc(lifeLine(k.n)) + '</span></button>').join('') +
     K.weds.map(w => "<span class='rel-wed' style='left:" + (X(w.a.c) + W + X(w.b.c)) / 2 + 'px;top:' + (Y(w.a) + H / 2) + "px'>" + (w.unwed ? 'partners' : 'married') + '</span>').join('') +
-    K.kin.map(k => "<span class='rel-kin' style='left:" + (X(k.a.c) + W + X(k.b.c)) / 2 + 'px;top:' + (Y(k.a) + H / 2) + "px'>" + esc(k.text) + '</span>').join('');
+    K.kin.map(k => "<span class='rel-kin' style='left:" + (X(k.a.c) + W + X(k.b.c)) / 2 + 'px;top:' + (Y(k.a) + H / 2) + "px'>" + esc(k.text) + '</span>').join('') +
+    K.tops.map(t => "<button type='button' class='rel-centre' data-centre='" + t.n.uid + "' style='left:" + (X(t.a.c) + X(t.b.c) + W) / 2 + 'px;top:' + (Y(t.a) - 6) +
+      "px'>Center the tree here</button>").join('');
   $('relBody').scrollTo(0, 0);
 }
 // Names under the two boxes. An empty box offers the person the tree is from.
@@ -102,6 +106,9 @@ relLinkBtn.onclick = () => {
 };
 relDlg.addEventListener('click', e => {
   if (e.target === relDlg) { relDlg.close(); return; }
+  // The tree centred on the shared couple: they, their parents above, their children below.
+  const centre = e.target.closest('[data-centre]');
+  if (centre) { relDlg.close(); if (fanOn) showView(false); centreTree(M.byUid.get(centre.dataset.centre)); return; }
   const go = e.target.closest('[data-go]');
   if (go) { relDlg.close(); goTo(M.byUid.get(go.dataset.go)); return; }
   if (!e.target.closest('.rel-pick')) relShow([]);

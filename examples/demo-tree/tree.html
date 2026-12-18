@@ -106,6 +106,8 @@ html.no-select,html.no-select *{-webkit-user-select:none!important;user-select:n
 .rel-card span{font-size:11.5px;color:var(--ink-3)}
 .rel-card.end{background:color-mix(in srgb,var(--c) 14%,var(--card));border-color:var(--c);border-width:2px 2px 2px;border-top-width:3px}
 .rel-wed{position:absolute;transform:translate(-50%,-100%);font-size:11.5px;font-weight:600;color:var(--ink-2);padding-bottom:3px}
+.rel-centre{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font:inherit;font-size:12px;line-height:1;color:var(--accent);background:none;border:0;padding:4px 6px;cursor:pointer}
+.rel-centre:hover{text-decoration:underline}
 .rel-chart path.kin{stroke:var(--ink-3);stroke-width:1.5;stroke-dasharray:0 5;stroke-linecap:round}
 .rel-kin{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:11px;letter-spacing:.01em;line-height:1;color:var(--ink-2);background:var(--surface);border:1px solid var(--rule);border-radius:999px;padding:4px 9px}
 @media (max-width:700px){#relDlg{max-width:none;width:100%;min-width:0;height:100%;max-height:none;margin:0;border-radius:0}.rel-top{padding:14px 14px 12px}.rel-body{padding:16px 14px 24px}.rel-pick input{font-size:16px}.rel-say h3{font-size:19px}}
@@ -1130,9 +1132,10 @@ function kinWords(M, a, b, stretches) {
 // Where everyone on the path goes: cards by column and row (a half column is the middle of two), the lines
 // from parents to a child, and the marriages. Row 0 is the top. Each card's `part` is its stretch, so each
 // family joined by a marriage can have its own colour. Below a shared ancestor, each row with a card on both
-// sides is labelled with how that pair is related: siblings, first cousins, second cousins.
+// sides is labelled with how that pair is related: siblings, first cousins, second cousins. Each shared couple
+// (or one shared ancestor) is a `top`, where the chart offers the tree centred on them.
 function kinLayout(M, stretches) {
-  const cards = [], lines = [], weds = [], kin = [];
+  const cards = [], lines = [], weds = [], kin = [], tops = [];
   let col = 0, row = 0, prev = null;
   stretches.forEach(([a, b], part) => {
     const { r, left, right, mate } = bloodPath(M, a, b);
@@ -1153,6 +1156,7 @@ function kinLayout(M, stretches) {
       // The couple sits over the two lines, the husband on the left.
       const pair = mate && M.sexOf(peak) === 'f' ? [mate, peak] : [peak, mate];
       const heads = mate ? [put(pair[0], col, top), put(pair[1], col + 1, top)] : [put(peak, col + .5, top)];
+      tops.push({ n: heads[0].n, a: heads[0], b: heads[heads.length - 1] });
       [l, t].forEach(side => {
         side.slice(1).forEach((k, i) => lines.push({ top: [k], kid: side[i] }));
         lines.push({ top: heads, kid: side[side.length - 1] });
@@ -1169,7 +1173,7 @@ function kinLayout(M, stretches) {
   });
   const min = Math.min(...cards.map(k => k.y));
   cards.forEach(k => { k.y -= min; });
-  return { cards, lines, weds, kin, cols: col, rows: Math.max(...cards.map(k => k.y)) + 1 };
+  return { cards, lines, weds, kin, tops, cols: col, rows: Math.max(...cards.map(k => k.y)) + 1 };
 }
 
 // The page: draws the layout as SVG, pans and zooms, and shows a person's facts with the records behind
@@ -2029,7 +2033,9 @@ function drawRelated() {
   // A marriage, or a row of cousins, needs a wider gap, for its label.
   const at = [0];
   for (let c = 1; c < K.cols; c++) at[c] = at[c - 1] + W + (K.weds.some(w => w.b.c === c) ? WED : K.kin.some(k => k.b.c === c) ? KIN : GAP);
-  const X = c => Number.isInteger(c) ? at[c] : (at[c - .5] + at[c + .5]) / 2, mid = k => X(k.c) + W / 2, Y = k => k.y * ROW;
+  // Room above the top row for "Center the tree here".
+  const PAD = K.tops.some(t => t.a.y === 0) ? 34 : 0;
+  const X = c => Number.isInteger(c) ? at[c] : (at[c - .5] + at[c + .5]) / 2, mid = k => X(k.c) + W / 2, Y = k => k.y * ROW + PAD;
   const d = K.lines.map(({ top, kid }) => {
     const y = Y(kid), x = mid(kid);
     const px = top.reduce((t, k) => t + mid(k), 0) / top.length;
@@ -2040,14 +2046,16 @@ function drawRelated() {
   K.kin.forEach(k => d.push("<path class='kin' d='M" + (X(k.a.c) + W + 4) + ' ' + (Y(k.a) + H / 2) + 'H' + (X(k.b.c) - 4) + "'/>"));
   K.weds.forEach(w => d.push("<path class='wed' d='M" + (X(w.a.c) + W) + ' ' + (Y(w.a) + H / 2) + 'H' + X(w.b.c) + "'/>"));
   chart.style.width = at[K.cols - 1] + W + 'px';
-  chart.style.height = (K.rows - 1) * ROW + H + 'px';
+  chart.style.height = (K.rows - 1) * ROW + H + PAD + 'px';
   // Each family the path crosses into by marriage has its own colour.
   chart.innerHTML = "<svg aria-hidden='true'>" + d.join('') + '</svg>' +
     K.cards.map(k => "<button type='button' class='rel-card" + (k.n === a || k.n === b ? ' end' : '') + "' data-go='" + k.n.uid + "' title='" + esc(k.n.n).replace(/'/g, '&#39;') +
       "' style='--c:" + segColor(k.part) + ';left:' + X(k.c) + 'px;top:' + Y(k) + 'px;width:' + W + 'px;height:' + H + "px'><b>" + esc(k.n.n) +
       '</b><span>' + esc(lifeLine(k.n)) + '</span></button>').join('') +
     K.weds.map(w => "<span class='rel-wed' style='left:" + (X(w.a.c) + W + X(w.b.c)) / 2 + 'px;top:' + (Y(w.a) + H / 2) + "px'>" + (w.unwed ? 'partners' : 'married') + '</span>').join('') +
-    K.kin.map(k => "<span class='rel-kin' style='left:" + (X(k.a.c) + W + X(k.b.c)) / 2 + 'px;top:' + (Y(k.a) + H / 2) + "px'>" + esc(k.text) + '</span>').join('');
+    K.kin.map(k => "<span class='rel-kin' style='left:" + (X(k.a.c) + W + X(k.b.c)) / 2 + 'px;top:' + (Y(k.a) + H / 2) + "px'>" + esc(k.text) + '</span>').join('') +
+    K.tops.map(t => "<button type='button' class='rel-centre' data-centre='" + t.n.uid + "' style='left:" + (X(t.a.c) + X(t.b.c) + W) / 2 + 'px;top:' + (Y(t.a) - 6) +
+      "px'>Center the tree here</button>").join('');
   $('relBody').scrollTo(0, 0);
 }
 // Names under the two boxes. An empty box offers the person the tree is from.
@@ -2098,6 +2106,9 @@ relLinkBtn.onclick = () => {
 };
 relDlg.addEventListener('click', e => {
   if (e.target === relDlg) { relDlg.close(); return; }
+  // The tree centred on the shared couple: they, their parents above, their children below.
+  const centre = e.target.closest('[data-centre]');
+  if (centre) { relDlg.close(); if (fanOn) showView(false); centreTree(M.byUid.get(centre.dataset.centre)); return; }
   const go = e.target.closest('[data-go]');
   if (go) { relDlg.close(); goTo(M.byUid.get(go.dataset.go)); return; }
   if (!e.target.closest('.rel-pick')) relShow([]);

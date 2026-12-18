@@ -258,6 +258,11 @@ test('connect: each row below the shared ancestors says how its pair is related'
   assert.deepEqual(rows('marco', 'ugo'), [['marco', 'ugo', 'half-siblings']]);
   // Straight down a line: no pairs.
   assert.deepEqual(rows('giovanni', 'marco'), []);
+  // The tree can be centred on the shared couple (the husband's card), or on the one shared parent.
+  const tops = (a, b) => kinLayout(M, kinStretches(M, id(M, a), id(M, b))).tops.map(t => t.n.id);
+  assert.deepEqual(tops('marco', 'anna'), ['giovanni']);
+  assert.deepEqual(tops('marco', 'ugo'), ['luca']);
+  assert.deepEqual(tops('giovanni', 'marco'), []);
 });
 
 test('connect: every step is a real parent, child or marriage, and no two cards share a place', () => {
