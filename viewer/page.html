@@ -106,7 +106,8 @@ html.no-select,html.no-select *{-webkit-user-select:none!important;user-select:n
 .rel-card span{font-size:11.5px;color:var(--ink-3)}
 .rel-card.end{background:color-mix(in srgb,var(--c) 14%,var(--card));border-color:var(--c);border-width:2px 2px 2px;border-top-width:3px}
 .rel-wed{position:absolute;transform:translate(-50%,-100%);font-size:11.5px;font-weight:600;color:var(--ink-2);padding-bottom:3px}
-.rel-kin{position:absolute;transform:translate(-50%,-50%);font-size:11.5px;line-height:1.25;text-align:center;color:var(--ink-2)}
+.rel-chart path.kin{stroke:var(--ink-3);stroke-width:1.5;stroke-dasharray:0 5;stroke-linecap:round}
+.rel-kin{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:11px;font-weight:600;letter-spacing:.01em;line-height:1;color:var(--ink-2);background:var(--ground);border:1px solid var(--rule);border-radius:999px;padding:4px 9px}
 @media (max-width:700px){#relDlg{max-width:none;width:100%;min-width:0;height:100%;max-height:none;margin:0;border-radius:0}.rel-top{padding:14px 14px 12px}.rel-body{padding:16px 14px 24px}.rel-pick input{font-size:16px}.rel-say h3{font-size:19px}}
 /* Tree or fan. */
 .views{display:inline-flex}

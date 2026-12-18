@@ -106,7 +106,8 @@ html.no-select,html.no-select *{-webkit-user-select:none!important;user-select:n
 .rel-card span{font-size:11.5px;color:var(--ink-3)}
 .rel-card.end{background:color-mix(in srgb,var(--c) 14%,var(--card));border-color:var(--c);border-width:2px 2px 2px;border-top-width:3px}
 .rel-wed{position:absolute;transform:translate(-50%,-100%);font-size:11.5px;font-weight:600;color:var(--ink-2);padding-bottom:3px}
-.rel-kin{position:absolute;transform:translate(-50%,-50%);font-size:11.5px;line-height:1.25;text-align:center;color:var(--ink-2)}
+.rel-chart path.kin{stroke:var(--ink-3);stroke-width:1.5;stroke-dasharray:0 5;stroke-linecap:round}
+.rel-kin{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:11px;font-weight:600;letter-spacing:.01em;line-height:1;color:var(--ink-2);background:var(--ground);border:1px solid var(--rule);border-radius:999px;padding:4px 9px}
 @media (max-width:700px){#relDlg{max-width:none;width:100%;min-width:0;height:100%;max-height:none;margin:0;border-radius:0}.rel-top{padding:14px 14px 12px}.rel-body{padding:16px 14px 24px}.rel-pick input{font-size:16px}.rel-say h3{font-size:19px}}
 /* Tree or fan. */
 .views{display:inline-flex}
@@ -2021,8 +2022,10 @@ function drawRelated() {
   const words = kinWords(M, a, b, path);
   say.innerHTML = '<h3>' + esc(words.head) + '</h3>' + (words.say ? '<p>' + esc(words.say) + '</p>' : '');
   // Narrower cards on a phone, so one shared couple and both lines fit.
-  const small = innerWidth <= 720, W = small ? 150 : 180, H = 62, GAP = small ? 20 : 28, ROW = H + 30, WED = 76, KIN = small ? 64 : 84;
+  const small = innerWidth <= 720, W = small ? 150 : 180, H = 62, GAP = small ? 20 : 28, ROW = H + 30, WED = 76;
   const K = kinLayout(M, path);
+  // Wide enough for the longest kin label's pill and a bit of dotted line each side.
+  const KIN = Math.max(small ? 96 : 116, ...K.kin.map(k => k.text.length * 6.3 + 40));
   // A marriage, or a row of cousins, needs a wider gap, for its label.
   const at = [0];
   for (let c = 1; c < K.cols; c++) at[c] = at[c - 1] + W + (K.weds.some(w => w.b.c === c) ? WED : K.kin.some(k => k.b.c === c) ? KIN : GAP);
@@ -2034,6 +2037,7 @@ function drawRelated() {
     return "<path d='M" + px + ' ' + py + 'V' + (y - 15) + 'H' + x + 'V' + y + "'/>";
   });
   K.lines.filter(l => l.top.length > 1).forEach(({ top: [p, q] }) => d.push("<path d='M" + (X(p.c) + W) + ' ' + (Y(p) + H / 2) + 'H' + X(q.c) + "'/>"));
+  K.kin.forEach(k => d.push("<path class='kin' d='M" + (X(k.a.c) + W + 4) + ' ' + (Y(k.a) + H / 2) + 'H' + (X(k.b.c) - 4) + "'/>"));
   K.weds.forEach(w => d.push("<path class='wed' d='M" + (X(w.a.c) + W) + ' ' + (Y(w.a) + H / 2) + 'H' + X(w.b.c) + "'/>"));
   chart.style.width = at[K.cols - 1] + W + 'px';
   chart.style.height = (K.rows - 1) * ROW + H + 'px';
@@ -2043,7 +2047,7 @@ function drawRelated() {
       "' style='--c:" + segColor(k.part) + ';left:' + X(k.c) + 'px;top:' + Y(k) + 'px;width:' + W + 'px;height:' + H + "px'><b>" + esc(k.n.n) +
       '</b><span>' + esc(lifeLine(k.n)) + '</span></button>').join('') +
     K.weds.map(w => "<span class='rel-wed' style='left:" + (X(w.a.c) + W + X(w.b.c)) / 2 + 'px;top:' + (Y(w.a) + H / 2) + "px'>" + (w.unwed ? 'partners' : 'married') + '</span>').join('') +
-    K.kin.map(k => "<span class='rel-kin' style='left:" + (X(k.a.c) + W + X(k.b.c)) / 2 + 'px;top:' + (Y(k.a) + H / 2) + 'px;width:' + (X(k.b.c) - X(k.a.c) - W - 6) + "px'>" + esc(k.text) + '</span>').join('');
+    K.kin.map(k => "<span class='rel-kin' style='left:" + (X(k.a.c) + W + X(k.b.c)) / 2 + 'px;top:' + (Y(k.a) + H / 2) + "px'>" + esc(k.text) + '</span>').join('');
   $('relBody').scrollTo(0, 0);
 }
 // Names under the two boxes. An empty box offers the person the tree is from.
