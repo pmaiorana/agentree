@@ -200,6 +200,24 @@ test('mark puts a badge and a 🌳 title on the page once, and keeps the title m
   assert.equal(document.title, '🌳 Results');
 });
 
+test('the badge sits bottom-right and fades while the mouse is near it', () => {
+  const kids = [];
+  let onMove;
+  const el = () => ({ style: {}, children: [], appendChild(c) { this.children.push(c); }, getBoundingClientRect: () => ({ left: 900, right: 1100, top: 760, bottom: 790 }) });
+  const html = { ...el(), appendChild(c) { kids.push(c); } };
+  const document = { documentElement: html, head: {}, title: 'Search', createElement: el, getElementById: id => kids.find(k => k.id === id) || null, addEventListener: (type, f) => { if (type === 'mousemove') onMove = f; } };
+  const ctx = vm.createContext({ document, Date, setInterval() {}, MutationObserver: class { observe() {} } });
+  ctx.window = ctx;
+  vm.runInContext(mark(''), ctx);
+  const badge = kids[0].children[0];
+  assert.match(badge.style.cssText, /bottom:18px/);
+  assert.doesNotMatch(badge.style.cssText, /top:/);
+  onMove({ clientX: 1000, clientY: 720 }); // 40px above it
+  assert.equal(badge.style.opacity, '0');
+  onMove({ clientX: 400, clientY: 300 }); // far away
+  assert.equal(badge.style.opacity, '');
+});
+
 test('open and run mark the tab', async () => {
   const f = windowedSafari();
   const codes = [];
