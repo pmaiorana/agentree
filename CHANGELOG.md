@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Tree viewer: search and "How are they related?" match each typed word on its own, so "tom rossi" finds Thomas "Tommy" Rossi. In the relationship chart, the shared ancestors sit in their own shaded panel, and the Copy link button is gone (the page address is still the pair's link).
 - Tree viewer: in "How are they related?", each row below the shared ancestors is labelled with how that pair is related (siblings, first cousins, second cousins), and each extra generation on one side says "once removed", "twice removed", so a label like "first cousins once removed" can be read off the chart. "View in tree" above the shared ancestors opens the tree centered on them.
 - Tree viewer: "How are they related?" picks any two people and charts just the line between them, through shared ancestors and through marriages, with a sentence saying how. Open it from a person's relationship label or the link under their name. Each pair has its own link (`#related/<id>/<id>`).
 - Tree viewer: "Center the tree on" (was "Start the tree from") now shows "Centered on <name> ×" in the header, which goes back to the start. The tree centered on someone has its own link (`#centered/<id>`, `#centered/<id>/<open person>`), and links pasted into an open viewer now work.

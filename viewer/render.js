@@ -560,9 +560,11 @@ function goTo(n) {
 const q = $('q'), hits = $('hits');
 let found = [];
 const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+// Each typed word matches on its own, anywhere in the name, so "tom rossi" finds Thomas "Tommy" Rossi.
+const nameHas = (name, t) => { const n = fold(name); return t.split(/\s+/).every(w => n.includes(w)); };
 q.addEventListener('input', () => {
   const t = fold(q.value.trim());
-  found = t ? M.people.filter(p => fold(p.n).includes(t)).slice(0, 12) : [];
+  found = t ? M.people.filter(p => nameHas(p.n, t)).slice(0, 12) : [];
   hits.innerHTML = found.map((p, i) => '<li><a href="#" data-i="' + i + '">' + esc(p.n) + ' <span class="dim">' + esc(lifeLine(p)) + '</span></a></li>').join('');
   hits.hidden = !found.length;
 });

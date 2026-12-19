@@ -1,7 +1,7 @@
 // "How are they related?": any two people, and only the path between them, in a dialog over the tree. Each
 // pair has its own link, #related/<id>/<id>. Runs after render.js and fanview.js; connect.js finds the path.
 
-const relDlg = $('relDlg'), relResults = $('relResults'), relIn = [$('relA'), $('relB')], relLinkBtn = $('relLink');
+const relDlg = $('relDlg'), relResults = $('relResults'), relIn = [$('relA'), $('relB')];
 const relWho = [null, null];
 let relHits = [], relCur = -1, relAt = 1;
 const relHash = () => '#related/' + relWho.filter(Boolean).map(n => encodeURIComponent(n.id)).join('/');
@@ -9,14 +9,12 @@ function openRelated(a, b) {
   relWho[0] = a; relWho[1] = b;
   if (!relDlg.open) relDlg.showModal();
   drawRelated();
-  if (a && b) relLinkBtn.focus(); else relIn[a ? 1 : 0].focus();
+  if (a && b) $('relClose').focus(); else relIn[a ? 1 : 0].focus();
 }
 function drawRelated() {
   const [a, b] = relWho, chart = $('relChart'), say = $('relSay');
   relWho.forEach((n, i) => { relIn[i].value = n ? n.n : ''; });
   relShow([]);
-  relLinkBtn.hidden = !(a && b);
-  relLinkBtn.textContent = 'Copy link';
   if (a || b) history.replaceState(null, '', relHash());
   chart.innerHTML = '';
   chart.removeAttribute('style');
@@ -34,7 +32,8 @@ function drawRelated() {
   const at = [0];
   for (let c = 1; c < K.cols; c++) at[c] = at[c - 1] + W + (K.weds.some(w => w.b.c === c) ? WED : K.kin.some(k => k.c + 1 === c) ? KIN : GAP);
   // Room above the top row for "View in tree" over a lone shared ancestor.
-  const PAD = K.tops.some(t => t.a.y === 0 && t.a === t.b) ? 38 : 0;
+  // Plus room for the inset panel round the shared couple.
+  const PAD = (K.tops.some(t => t.a.y === 0 && t.a === t.b) ? 38 : 0) + (K.tops.length ? 12 : 0);
   const X = c => Number.isInteger(c) ? at[c] : (at[c - .5] + at[c + .5]) / 2, mid = k => X(k.c) + W / 2, Y = k => k.y * ROW + PAD;
   const d = K.lines.map(({ top, kid }) => {
     const y = Y(kid), x = mid(kid);
@@ -53,7 +52,12 @@ function drawRelated() {
   chart.style.width = at[K.cols - 1] + W + 'px';
   chart.style.height = (K.rows - 1) * ROW + H + PAD + 'px';
   // Each family the path crosses into by marriage has its own colour.
-  chart.innerHTML = "<svg aria-hidden='true'>" + d.join('') + '</svg>' +
+  // The shared couple (or lone shared ancestor) sits in its own inset panel.
+  chart.innerHTML = K.tops.map(t => {
+    const l = Math.min(X(t.a.c), X(t.b.c)), r = Math.max(X(t.a.c), X(t.b.c)) + W;
+    return "<span class='rel-top-box' style='left:" + (l - 12) + 'px;top:' + (Y(t.a) - 12) + 'px;width:' + (r - l + 24) + 'px;height:' + (H + 24) + "px'></span>";
+  }).join('') +
+    "<svg aria-hidden='true'>" + d.join('') + '</svg>' +
     K.cards.map(k => "<button type='button' class='rel-card" + (k.n === a || k.n === b ? ' end' : '') + "' data-go='" + k.n.uid + "' title='" + esc(k.n.n).replace(/'/g, '&#39;') +
       "' style='--c:" + segColor(k.part) + ';left:' + X(k.c) + 'px;top:' + Y(k) + 'px;width:' + W + 'px;height:' + H + "px'><b>" + esc(k.n.n) +
       '</b><span>' + esc(lifeLine(k.n)) + '</span></button>').join('') +
@@ -79,7 +83,7 @@ function relSearch(i) {
   relAt = i;
   const t = fold(relIn[i].value.trim());
   if (!t) return relShow(relWho.includes(S.base) ? [] : [S.base]);
-  relShow(M.people.filter(p => fold(p.n).includes(t)).slice(0, 12));
+  relShow(M.people.filter(p => nameHas(p.n, t)).slice(0, 12));
   if (!relHits.length && t.length > 1) { relResults.hidden = false; relResults.innerHTML = "<div class='none'>No one by that name.</div>"; }
 }
 function relPick(i) {
@@ -108,10 +112,6 @@ relResults.addEventListener('mousedown', e => e.preventDefault());
 relResults.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) relPick(+b.dataset.i); });
 $('relSwap').onclick = () => { relWho.reverse(); drawRelated(); };
 $('relClose').onclick = () => relDlg.close();
-relLinkBtn.onclick = () => {
-  const url = location.href.split('#')[0] + relHash();
-  navigator.clipboard.writeText(url).then(() => { relLinkBtn.textContent = 'Link copied'; }, () => prompt('Link to these two people:', url));
-};
 relDlg.addEventListener('click', e => {
   if (e.target === relDlg) { relDlg.close(); return; }
   // The tree centred on the shared couple: they, their parents above, their children below.

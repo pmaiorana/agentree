@@ -99,6 +99,7 @@ html.no-select,html.no-select *{-webkit-user-select:none!important;user-select:n
 .rel-chart{position:relative;margin:0 auto}
 .rel-chart svg{position:absolute;inset:0;overflow:visible;pointer-events:none}
 .rel-chart path{fill:none;stroke:var(--ink-3);stroke-width:1.6}
+.rel-top-box{position:absolute;background:var(--ground);border:1px solid var(--rule);border-radius:6px}
 .rel-chart path.wed{stroke:var(--ink-2);stroke-width:2;stroke-dasharray:5 4}
 .rel-card{position:absolute;display:flex;flex-direction:column;justify-content:center;gap:1px;text-align:left;padding:5px 10px 4px;background:var(--card);color:var(--ink);border:1px solid var(--rule);border-top:3px solid var(--c);border-radius:3px}
 .rel-card:hover{border-color:var(--c)}
@@ -190,7 +191,7 @@ body.fan-on #open,body.fan-on #centred{display:none}
 <aside id="panel" hidden></aside>
 <dialog id="relDlg" aria-labelledby="relTitle">
   <div class="rel-top">
-    <div class="rel-head"><h2 id="relTitle">How are they related?</h2><button id="relLink" type="button">Copy link</button><button id="relClose" type="button">Close</button></div>
+    <div class="rel-head"><h2 id="relTitle">How are they related?</h2><button id="relClose" type="button">Close</button></div>
     <div class="rel-pick">
       <input id="relA" type="search" placeholder="First person…" autocomplete="off" aria-label="First person">
       <button id="relSwap" type="button" aria-label="Swap the two people" title="Swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h13l-4-4M17 17H4l4 4"/></svg></button>
