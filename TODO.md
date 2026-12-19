@@ -13,6 +13,15 @@
 - NYC vital records (`browser/nycvital.js`), found 2026-12-03: the site now puts an Akamai bot check in front of `/browse-all`. `record()` fetches it from script, gets the check page, and wrongly says "no certificate". Workaround: `safari.mjs open` the `/browse-all?...` address itself, wait a little, then read `#blob-url` from the page. Fix: detect the check page (`sec-if-cpt-container`) and say so, or navigate the tab instead of fetching.
 - Digitalarkivet (Norway): terms for reusing scans not found yet. `skills/research-method/iiif.md`.
 
+## Browser badge
+- **Make the 🌳 badge interactive** (asked for 2026-12-18; all five, unless one costs too much in speed, tokens or something else). Today the badge only shows text, and clicks pass through it. Badge code: `lib/tabs.mjs` `mark()`. Commands: `lib/tabscli.mjs`. Batch runner: `browser/page.js` `start()`. Agent instructions: `skills/research-method/browser.md`.
+  - **Sign in needed:** today the agent asks in chat and the user types "go". Instead the badge turns amber and says "Sign in needed – Done". A new command (e.g. `safari.mjs need SITE --say "…"`) waits until the user clicks Done, or ends by itself once the tab leaves the sign-in page. Waiting the way `review.mjs wait` does should cost few tokens. Bash commands time out after 10 min, so the wait has to restart itself after a timeout. The Done button needs `pointer-events:auto`, because the rest of the badge lets clicks pass through. Detecting sign-in pages is not settled: watch for multi-step sign-ins (FamilySearch's ident host).
+  - **Bot check:** the same flow, "Solve the check, then Done", when an adapter reports a bot-check page (e.g. Find a Grave, NYC vital records above).
+  - **Pause / take over:** a Pause button. While paused, `run` leaves that tab alone and waits until Resume. Do the pause check in the same call `run` already makes, so it costs no extra trip. A batch that is already running keeps going unless `page.js start()` also checks the flag between tasks.
+  - **Progress:** the badge shows e.g. "saving images 12/40" from `page.js` `A.prog` and the task count, instead of only "in use".
+  - **Show blocks:** after a 429, the badge says "Site asked us to slow down", with the time it ends if known. `page.js` stops on a 429 but doesn't know when the block ends; the command-line block files (`lib/polite.mjs`) do. Only archives run in a tab can show this.
+  - Tests: the fake document in `test/safari.test.mjs` (badge tests) can cover each of these.
+
 ## Unattended runs
 - **Browser archives in unattended runs.** Check whether a `claude -p` session can drive a browser tab (try `claude -p --chrome` on a test page; Safari stalls downloads in a background tab). If it can, Antenati and Ancestry could join unattended runs. Design: `docs/superpowers/specs/2026-11-05-unattended-runs-design.md`, "Spike before building".
 - A round that crashes counts as $0 (no JSON output), though it may have spent up to its `--max-budget-usd`. Worst case about two rounds over budget. `bin/autorun.mjs`.
