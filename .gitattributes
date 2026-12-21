@@ -1,0 +1,10 @@
+# Keep text files with LF line endings on every system, so files the code reads (UPGRADING.md,
+# the demo tree page) and test fixtures match byte for byte on Windows too.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary

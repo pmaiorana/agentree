@@ -307,7 +307,7 @@ test('CLI get: full size with the session\'s key, the site\'s image when that fa
   const g = await cli('ellisisland', env, 'get', 'AB12-C34', '41', '43');
   assert.equal(g.stderr, '');
   assert.match(g.stdout, /^3 to fetch \(41-43\) from Ship Y 3 May 1905/);
-  assert.match(g.stdout, /saved 3 \(41-43\) to .*ellisisland\/Ship-Y-1905-05-03\nsmall \(the site's size; full size failed\): 43\n/);
+  assert.match(g.stdout, /saved 3 \(41-43\) to .*ellisisland[\\/]Ship-Y-1905-05-03\nsmall \(the site's size; full size failed\): 43\n/);
   const vol = join(dir, 'research/archive/ellisisland/Ship-Y-1905-05-03');
   assert.equal(readFileSync(join(vol, 'Ship-Y-1905-05-03-41.jpg'), 'utf8'), 'FULL:3:1:AAAA-BBBB-0041');
   assert.equal(readFileSync(join(vol, 'Ship-Y-1905-05-03-43.jpg'), 'utf8'), 'SMALL');

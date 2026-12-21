@@ -72,7 +72,7 @@ test('hits, certificate ids, paths, links', () => {
   assert.equal(hits('death', DEATHS)[0].age, '3 m');
   assert.deepEqual(certId('b-k-1901-1234'), { type: 'birth', letter: 'K', year: '1901', number: 1234, id: 'B-K-1901-0001234', volume: 'B-K-1901' });
   assert.throws(() => certId('X-K-1901-1'), /Not a certificate id/);
-  assert.equal(pdfPath('/a', 'B-K-1901-0001234'), '/a/nycvital/B-K-1901/B-K-1901-1234.pdf');
+  assert.equal(pdfPath('/a', 'B-K-1901-0001234'), join('/a', 'nycvital', 'B-K-1901', 'B-K-1901-1234.pdf'));
   assert.equal(checkLink(LINK), LINK);
   assert.throws(() => checkLink('https://example.com/B-K-1901-0001234.pdf'), /Not a certificate link/);
   assert.throws(() => checkLink('http://dorisarchive.blob.core.windows.net/x.pdf'), /Not a certificate link/);

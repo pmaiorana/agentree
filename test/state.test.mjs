@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, mkdirSync, mkdtempSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadConfig } from '../lib/config.mjs';
 import { researchState, stateLine } from '../lib/state.mjs';
@@ -73,7 +73,9 @@ test('worklog: counts research work after a time, skips read-only steps', () => 
 
 test('worklog: newestTranscript finds the folder Claude Code uses', () => {
   const home = realpathSync(mkdtempSync(join(tmpdir(), 'agentree-')));
-  const dir = join(home, '.claude', 'projects', '-a-b-c');
+  // Claude Code names the folder after the project path with every other character a dash:
+  // /a/b.c -> -a-b-c; on Windows the path has a drive letter (D:\a\b.c -> D--a-b-c).
+  const dir = join(home, '.claude', 'projects', process.platform === 'win32' ? resolve('/a/b.c').replace(/[^a-zA-Z0-9]/g, '-') : '-a-b-c');
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'one.jsonl'), '');
   assert.equal(newestTranscript('/a/b.c', home), join(dir, 'one.jsonl'));

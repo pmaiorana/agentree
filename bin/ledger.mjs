@@ -10,7 +10,7 @@
 // With no file, uses paths.ledger (and paths.tree) from the nearest agentree.json.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { relative } from 'node:path';
+import { relative, resolve } from 'node:path';
 import { checkLedgerFile, hintIds } from '../lib/ledger.mjs';
 import { loadConfig } from '../lib/config.mjs';
 import { builtOn, reviewQueue } from '../lib/queue.mjs';
@@ -27,9 +27,11 @@ const git = (cwd, ...args) => {
 
 function renumber(args) {
   const cfg = loadConfig();
-  const top = git(cfg.root, 'rev-parse', '--show-toplevel');
+  // The repo root as a path relative to the project, so it is spelled like the project's paths
+  // (on Windows git spells the absolute path differently: long folder names, forward slashes).
+  const top = git(cfg.root, 'rev-parse', '--show-cdup');
   if (top.status !== 0) throw new Error('Not in a git repository.');
-  const repo = top.stdout.trim();
+  const repo = resolve(cfg.root, top.stdout.trim() || '.');
   const i = args.indexOf('--base');
   if (i >= 0 && !args[i + 1]) throw new Error(usage);
   const tries = i >= 0 ? [args[i + 1]] : ['@{upstream}', 'origin/main', 'main', 'master'];
