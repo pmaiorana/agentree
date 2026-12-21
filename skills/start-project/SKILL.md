@@ -19,10 +19,10 @@ The plugin folder is `${CLAUDE_PLUGIN_ROOT}`. If that wasn't replaced with a rea
      - `none`: they download images themselves (`browser.md`, "Images you download yourself").
      - For Safari or Chrome, tell them what the setting does: apps they have allowed to control that browser can run scripts in its pages, signed-in sites included. They can turn it off between research sessions; agentree says when it needs it again.
    - Tell them, in one line, how to get fewer approval prompts: when the app asks to approve an agentree command, choose the option that always allows commands starting with it (such as `node …/bin/familysearch.mjs get`). Approve sign-in steps one at a time.
-   - How much usage does their AI plan allow? Don't name plans; offer three levels and set `work` in `agentree.json` (`research-method`, "Working cheaply"). Tell them these are suggestions: they can ask for any readers, image limit or synthesis interval, now or later.
-     - **Limited** (they often hit usage limits, or are on a lower-priced plan): `"work": { "readers": 1, "imagesPerRound": 20, "synthesisEvery": 3 }`.
+   - How much usage should agentree use? Tell them genealogy research can be usage-heavy, depending on the nature of their family's records (handwritten registers are read image by image), and that we recommend Claude Max or ChatGPT Pro. Offer three levels and set `work` in `agentree.json` (`research-method`, "Working cheaply"). Tell them these are suggestions: they can ask for any readers, image limit or synthesis interval, now or later.
+     - **Limited** (use as little as possible; smaller, slower rounds): `"work": { "readers": 1, "imagesPerRound": 20, "synthesisEvery": 3 }`.
      - **Moderate:** `"work": { "readers": 3, "imagesPerRound": 60, "synthesisEvery": 5 }`.
-     - **Generous** (they rarely hit limits, or pay per use): `"work": { "readers": 6 }`.
+     - **Generous** (use what the research needs; faster rounds): `"work": { "readers": 6 }`.
      - Not sure: start with Limited and move up if rounds end early with usage to spare.
    - How fast should downloads go? Offer the three paces below and write the numbers into each turned-on archive's `batchSize` / `pauseSeconds`. Every pace still stops on a 429 (too many requests).
 
