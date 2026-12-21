@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- New `report` skill: a one-page report to share, with the research question, the answer so far and how sure it is, the records behind it with citations, conflicts, and what's still open. Living people are left out.
 - Record archive backups: `archive.mjs manifest` lists every archived file with a SHA-256 fingerprint, kept in git; `archive.mjs verify --root <backup>` checks a backup copy against it and lists missing or changed files.
 - Ledger: a new `copy_of` field marks a find as another copy of a record already logged (another filming, a transcript, an index entry), so it never counts as a second, independent record. The commit check makes sure it names the original's line.
 - New FamilySearch visit list (`visits.mjs`): restricted images that can only be seen at a FamilySearch Center or affiliate library, grouped by where they can be seen and by film, each as "img X of N" with what to look for. Export it to take on a visit; when you come back, `visits.mjs file` puts each photo in the record archive (iPhone HEIC photos become JPEG) and the agent reads it. Sign-in and firewall errors can't go on the list, only real restrictions.

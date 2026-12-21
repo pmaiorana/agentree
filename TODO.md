@@ -9,7 +9,7 @@ Batch 2:
 - ~~FamilySearch Center visit list and filing photos taken there~~: done 2026-12-21 (`visits.mjs`, markdown export only; print it to PDF from any viewer).
 - ~~Alternate copies (ledger `copy_of`)~~: done 2026-12-21.
 - ~~Backup manifest of the record archive~~: done 2026-12-21 (`archive.mjs manifest` / `verify`).
-- **One-page shareable report export.**
+- ~~One-page shareable report~~: done 2026-12-21 (`report` skill, markdown).
 
 Later (decide after the tester re-runs batch 1):
 - Reports, saved queries, a dashboard: ask the tester for real report examples (built by hand in Excel and Access today).

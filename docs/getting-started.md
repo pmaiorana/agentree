@@ -23,7 +23,7 @@ Type `/agentree:start-project`, or just say "I want to start researching my fami
 
 Something narrow works best: "find my great-grandfather Giovanni Rossi's parents; he was born about 1880 in Town X". The agent writes it in the research log's Status block.
 
-Later, `/agentree:plan-next-search` proposes the next searches from what's in the log. Every few rounds, `/agentree:synthesize` steps back: it reviews the evidence collected so far without searching, re-ranks what to do next and waits for your OK. Set `"synthesisEvery": 3` in `work` in `agentree.json` to be offered one every 3 rounds.
+Later, `/agentree:plan-next-search` proposes the next searches from what's in the log. Every few rounds, `/agentree:synthesize` steps back: it reviews the evidence collected so far without searching, re-ranks what to do next and waits for your OK. Set `"synthesisEvery": 3` in `work` in `agentree.json` to be offered one every 3 rounds. To share what you've found, `/agentree:report` writes a one-page report: the question, the answer so far, the records behind it and what's still open.
 
 ## 4. What a research round looks like
 
