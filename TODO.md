@@ -3,15 +3,7 @@
 ## Field test feedback (professional genealogist, 2026-12-19)
 Ten rounds on Codex + ChatGPT Plus, one colonial-era marriage question, no GEDCOM. No real names, places or record ids from that test go in the repo; fixtures use made-up names.
 
-Batch 1 (in progress):
-- **Synthesis checkpoint skill.** A round that only reviews evidence already collected: restate the question, find contradictions and circular reasoning, rank pathways, drop or defer weak ones. The user approves the new plan before fetching resumes. Starts on demand, every N rounds (config), or when returns drop or work drifts from the question.
-- **Research question in the Status block,** checked at the end of each round: how would each next search close the gap? Collateral leads become separate branches.
-- **Images-per-round limit** in `work`, a checkpoint before costly fetches, and a note that 1 reader suits small plans.
-- **Legal context rule:** when a record's meaning depends on the law of its time and place (dower, inheritance, guardianship, land), look it up and cite it.
-- **Senior / Junior are dated labels,** not fixed parts of a name or proof of kinship.
-- **SessionEnd hook under Codex:** `bin/window-hook.mjs` only finds a `claude` process, so under Codex it does nothing and agentree's browser windows stay open.
-- **Docs:** suggested allow-list for Codex and Claude Code to cut approval prompts; turning off Safari's automation setting after research.
-- **Name search:** check reversed given-name order (Karl Ludwig ↔ Ludwig Karl) and accents (ü ↔ u, ue) in `names.mjs` and `tree.mjs find`.
+Batch 1 landed 2026-12-21 (synthesize skill, Question line, image limit, Senior/Junior and legal-context rules, Codex sessions, docs). Not yet checked on a real Codex session: whether Codex runs the SessionEnd hook at all.
 
 Batch 2:
 - **FamilySearch Center visit list:** from coverage and register maps, grouped by DGS (keep leading zeros), each frame as "img X of N", purpose, restriction, status; export as markdown or PDF. Separate confirmed restrictions from sign-in or temporary errors.

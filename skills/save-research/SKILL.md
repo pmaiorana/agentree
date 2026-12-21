@@ -13,7 +13,9 @@ Goal: a fresh session can pick up exactly where this one stopped, from the resea
 3. **Dated entry** at the end of the research log: what was searched (archive, register, images, years), what was found (ledger ids), dead ends, what is pending.
 4. **Status block** at the top:
    - `**Latest (YYYY-MM-DD), START HERE:**` one paragraph, current state only: where the current priority stands, the exact next step (register, image range, what to look for), judgement calls waiting on the user, known traps. Replace the old text; don't keep a chain of earlier states (history lives in the dated entries). Keep it under ~2,500 characters.
+   - **Question** line: keep it as the user set it. Check each next step against it (`research-method`, "Stay on the question").
    - **Tree** line: number of people, and anything not yet saved.
+   - **Rounds since synthesis:** add 1 at the end of a research round (add the line if it's missing). The `synthesize` skill sets it to 0.
    - **Priorities** and **Next options**: mark done items; keep the user's order.
 5. **Tables:** open-questions rows (status, next step, ledger ids), the direct-line frontier (lines moved forward), and the coverage file (every register read this session, with gaps).
 6. **Checks:** `node <plugin>/bin/checkledger.mjs` and `node <plugin>/bin/checklog.mjs`. Fix anything they report.

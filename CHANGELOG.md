@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- New `synthesize` skill: a round that reviews the evidence already collected without searching or downloading. It checks for conflicts, circular reasoning and loose leads, re-ranks the next searches, and waits for your OK before fetching again. Set `work.synthesisEvery` in `agentree.json` to be offered one every few rounds; the agent also offers one when rounds stop finding anything or drift from the question.
+- Research log: a "Question" line in the Status block holds the research question, and each next search says how it could answer it. Research on other people that can't answer it becomes a deferred lead, worked only with your OK.
+- New `work.imagesPerRound` in `agentree.json`: the most new record images a round fetches before it saves and stops. The docs suggest 1 reader and 20 images a round on small plans.
+- Research method: Senior and Junior are treated as dated labels that change over time, not part of a name. When a record's meaning depends on the law of its time and place (dower, inheritance, guardianship), the agent looks up that law and cites it.
+- Fixed: under Codex, agentree's browser window didn't close when the session ended, and every Codex session shared one window. Sessions are now told apart under Codex too.
+- Docs: how to get fewer approval prompts, what the browser's "Allow JavaScript from Apple Events" setting allows, and that "ue" spellings of "ü" go in a surname's variants.
 - Browser: the 🌳 agentree badge on pages the agent uses now sits bottom-right instead of top-right, where sites put sign-in buttons, and fades away while the mouse is near it.
 - Tree viewer: search and "How are they related?" match each typed word on its own, so "tom rossi" finds Thomas "Tommy" Rossi. In the relationship chart, the shared ancestors sit in their own shaded panel, and the Copy link button is gone (the page address is still the pair's link).
 - Tree viewer: in "How are they related?", each row below the shared ancestors is labelled with how that pair is related (siblings, first cousins, second cousins), and each extra generation on one side says "once removed", "twice removed", so a label like "first cousins once removed" can be read off the chart. "View in tree" above the shared ancestors opens the tree centered on them.

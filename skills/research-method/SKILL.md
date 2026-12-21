@@ -45,7 +45,8 @@ In an unattended run, don't build an adapter. Log the site and what it holds as 
    If the user's message names a line, branch or next step (a pasted resume line), start there. If it names a git branch that isn't the current one, say so and stop.
 3. Read the coverage file only when planning a search.
 4. Run `node <plugin>/bin/ledger.mjs queue`. If anything waits on the user (reviews from an unattended run, judgement calls, readings), say how many in one line and offer the `review-queue` skill. Skip this in an unattended run.
-5. Say the work setting in one line, without asking anything: "Starting research, prioritizing standard tasks, 3 readers at a time. Say 'prioritize bulk tasks' to switch." Take both from `work` in `agentree.json` (`priority`: `standard` or `bulk`; `readers`); if `work` is missing, use standard and 3. The user can change either for this session; the change lasts until context is cleared. Skip this line in an unattended run, which uses the project's setting.
+5. Say the work setting in one line, without asking anything: "Starting research, prioritizing standard tasks, 3 readers at a time, up to 20 new images this round. Say 'prioritize bulk tasks' to switch." Take them from `work` in `agentree.json` (`priority`: `standard` or `bulk`; `readers`; `imagesPerRound`, left out of the line when unset); if `work` is missing, use standard and 3. The user can change any of them for this session; the change lasts until context is cleared. Skip this line in an unattended run, which uses the project's setting.
+6. If `work.synthesisEvery` is set and the Status block's "Rounds since synthesis" has reached it, say a synthesis round is due and offer the `synthesize` skill before searching. If the Status block has no "Question" line, ask the user for the research question in one sentence and add it.
 
 ## Standard of proof
 
@@ -73,6 +74,8 @@ Rules:
    - recompute the birth year from every age in every record of that person;
    - compare trades, places, parents' names, and whether parents are called "the late";
    - check the coverage file for a second person with the same name in that parish and period.
+   - **Senior and Junior** ("the elder", "the younger") told apart two living men of one name in one place at that time. They are not part of the name and don't prove father and son. The younger man may appear with no suffix once the elder dies or moves away, and later as Senior himself. Write the suffix exactly as recorded, with the record's date; a missing suffix is a clue, never proof.
+   - **Law of the time and place.** When what a record proves depends on the law then (a wife releasing dower, inheritance shares, guardianship, who could own land or sign a deed), look up that law for the record's date and jurisdiction, and cite it in `skeptic`. A wife signing a deed with her husband shows she was his wife then, not her maiden name.
    - **second reading, before it goes on the tree:** give the entry's crop to a fresh reader, without the names, dates or family you expect. Ask it to transcribe the entry. Compare its names, parents and date with yours. If they differ, read the crop again yourself; if it still can't be settled, it's a reading for the user. Write "second reader agreed" or what differed in `reading_by`. Skip this for leads and rejected lines.
 
    Write the result in the ledger line. Be skeptical but reasonable: ages off by a year or two and ordinary spelling variants are normal, not conflicts. A short and full form of the same name ("Anna" / "Anna Maria") is not a conflict; note it and move on.
@@ -108,6 +111,8 @@ Everything else goes in chat, in the "Judgement calls" format: a judgement call 
 ## Research order
 
 - **Direct ancestors first,** then every other confirmed relative. Relatives' records (a sibling's marriage, an uncle's burial) can name or date a direct ancestor, so follow them too.
+- **Stay on the question** (the Status block's "Question" line). Before each search, say in a few words how it could answer that question. Research on other people is fine when it could name or date the target (a sibling's probate naming her, a deed for her father's land). When it can't, it is a separate branch: log it as a deferred lead with what would reopen it, and ask the user before working it.
+- **Offer a synthesis round** (`synthesize` skill) instead of more searching when two rounds in a row found nothing that bears on the question, when records conflict, or when the next steps no longer bear on the question. Offer it; don't start it unasked.
 - **Cheapest first,** measured as cost per confirmed person: name-index search → web and secondary search (below) → archive search indexes → the handwritten index at the front of each volume → page-by-page reading only when no index exists and it can add someone.
 - **Web and secondary search, for every person you research,** not only when the archives run dry. It is cheap and often says where the records are.
   - Search the name with place, years, spouse or trade, and each spelling variant from `agentree.json`. Look for local histories, published genealogies, society journals, message boards, other people's trees, transcribed cemetery and church lists, and obituaries.
@@ -169,6 +174,9 @@ resume research: Rossi line (git branch rossi) - read Town X baptisms 1820-1830,
 ## Working cheaply
 
 - One research round per session. Save the notes and clear context at the end of a round or around 150k tokens of context, whichever comes first.
+- **Image limit.** When `work.imagesPerRound` is set, fetch at most that many new record images in a round, counting index pages, title pages and film markers. Before a fetch that would go past it, stop fetching, save the round (`save-research`) and say what is left. Images already in the archive don't count.
+- Commit the notes before a large download or reading batch, so an interruption loses nothing.
+- On a plan with a small usage allowance, suggest the user set `work.readers` to 1 and `work.imagesPerRound` to about 20. Reader subagents running at once use the allowance fastest.
 - Page reading goes to reader subagents, who report back in text. The main session views only a tight crop of each hit, never full pages or contact sheets.
 - Before readers start, split spreads into single pages once: `python3 <plugin>/tools/pages.py OUTDIR FILES…`. Readers open each page once. Check one output by eye per film.
 - Crop a hit with `tools/box.py IN OUT x0 y0 x1 y1` (fractions; the same numbers go in the ledger's `box`), or `tools/half.py IN OUT L|R y0 y1` for one page's band of a spread. All need Pillow.

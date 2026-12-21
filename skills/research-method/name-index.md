@@ -45,6 +45,8 @@ Given names can take other forms too: another language after emigrating, a Latin
 ]
 ```
 
+A person may go by a given name that isn't the first one recorded. In German records, "Johann Georg" was often called Georg, and after emigrating, George. `--given` matches any word of the given names, so with `["Georg", "George"]` in a group, `--given George` finds "Johann Georg". A name form is a lead, never proof that two records are one person.
+
 ## Search
 
 `node <plugin>/bin/names.mjs` (folder from the nearest `agentree.json`, or `--dir PATH` / `--config FILE`):
@@ -57,4 +59,4 @@ Given names can take other forms too: another language after emigrating, a Latin
 
 Search options: `--given NAME` (first name, prefix match; a whole name in a `givenNames` group also finds the group's other forms), `--role ROLE`, `--type TYPE`, `--years 1700-1750` (or `1700-`, `-1750`, `1720`), `--exact` (only the spelling typed), `--notes` (also list entries that name it only in `note`), `--limit N` (default 100).
 
-Matching ignores case, accents, `j`/`y`/`i`, doubled letters, apostrophes and `[?]`, and works on whole words: `Bajardo` finds `BAIARDO` and `Bayardo`, but `Rossi` does not find `Rossini`. Spellings that differ in other ways (Latin endings, `gg`, a dropped letter) must be in `variants`. Hits are leads: check each against the tree's names and dates.
+Matching ignores case, accents, `j`/`y`/`i`, doubled letters, apostrophes and `[?]`, and works on whole words: `Bajardo` finds `BAIARDO` and `Bayardo`, but `Rossi` does not find `Rossini`. Spellings that differ in other ways (Latin endings, `gg`, a dropped letter, `ue` written for `ü`) must be in `variants`. Hits are leads: check each against the tree's names and dates.

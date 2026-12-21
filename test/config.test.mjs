@@ -45,7 +45,7 @@ test('empty config gets defaults, paths made absolute', () => {
   assert.deepEqual(cfg.archives.wikitree, { enabled: false });
   assert.deepEqual(cfg.surnames, []);
   assert.deepEqual(cfg.checks.statusForbidden, []);
-  assert.deepEqual(cfg.work, { priority: 'standard', readers: 3 });
+  assert.deepEqual(cfg.work, { priority: 'standard', readers: 3, imagesPerRound: null, synthesisEvery: null });
 });
 
 test('givenNames: groups of two or more forms', () => {
@@ -59,13 +59,16 @@ test('givenNames: groups of two or more forms', () => {
 
 test('work: one value set keeps the other default', () => {
   const dir = project({ work: { priority: 'bulk' } });
-  assert.deepEqual(loadConfig(join(dir, 'agentree.json')).work, { priority: 'bulk', readers: 3 });
+  assert.deepEqual(loadConfig(join(dir, 'agentree.json')).work, { priority: 'bulk', readers: 3, imagesPerRound: null, synthesisEvery: null });
+  const limits = project({ work: { imagesPerRound: 20, synthesisEvery: 3 } });
+  assert.deepEqual(loadConfig(join(limits, 'agentree.json')).work, { priority: 'standard', readers: 3, imagesPerRound: 20, synthesisEvery: 3 });
 });
 
-test('work: bad priority and readers are reported', () => {
-  const dir = project({ work: { priority: 'fast', readers: 2.5 } });
+test('work: bad priority, readers, image limit and synthesis interval are reported', () => {
+  const dir = project({ work: { priority: 'fast', readers: 2.5, imagesPerRound: 0, synthesisEvery: 'often' } });
   assert.throws(() => loadConfig(join(dir, 'agentree.json')), e =>
-    /work\.priority/.test(e.message) && /work\.readers/.test(e.message));
+    /work\.priority/.test(e.message) && /work\.readers/.test(e.message) &&
+    /work\.imagesPerRound/.test(e.message) && /work\.synthesisEvery/.test(e.message));
 });
 
 test('browser: safari by default; chrome and none allowed; others reported', () => {

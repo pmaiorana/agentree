@@ -17,6 +17,9 @@ The plugin folder is `${CLAUDE_PLUGIN_ROOT}`. If that wasn't replaced with a rea
      - `safari` (the default on a Mac): once, they turn on Safari's Develop > "Allow JavaScript from Apple Events" (Develop shows after Safari > Settings > Advanced > "Show features for web developers"). Check with `node "${CLAUDE_PLUGIN_ROOT}/bin/safari.mjs" open https://example.com/`.
      - `chrome`: once, they turn on Chrome's View > Developer > "Allow JavaScript from Apple Events". Check with `node "${CLAUDE_PLUGIN_ROOT}/bin/chrome.mjs" open https://example.com/`. Off a Mac, Chrome needs Claude in Chrome instead (`browser.md`, "Setting up a browser").
      - `none`: they download images themselves (`browser.md`, "Images you download yourself").
+     - For Safari or Chrome, tell them what the setting does: apps they have allowed to control that browser can run scripts in its pages, signed-in sites included. They can turn it off between research sessions; agentree says when it needs it again.
+   - Tell them, in one line, how to get fewer approval prompts: when the app asks to approve an agentree command, choose the option that always allows commands starting with it (such as `node …/bin/familysearch.mjs get`). Approve sign-in steps one at a time.
+   - If their plan has a small usage allowance, suggest `"work": { "readers": 1, "imagesPerRound": 20 }` (`research-method`, "Working cheaply").
    - How fast should downloads go? Offer the three paces below and write the numbers into each turned-on archive's `batchSize` / `pauseSeconds`. Every pace still stops on a 429 (too many requests).
 
      | Pace | FamilySearch | Antenati | Ancestry | Matricula | IIIF | Arkivalieronline | Chronicling America |

@@ -5,7 +5,8 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { badgeText, mark, ownSafariPid, safari, show, siteOf, TabError, SITE_HOSTS, windowStore } from '../lib/safari.mjs';
-import { hookClose, claudePid } from '../bin/window-hook.mjs';
+import { hookClose } from '../bin/window-hook.mjs';
+import { sessionPid } from '../lib/tabs.mjs';
 
 const MARK = mark('');
 
@@ -361,6 +362,12 @@ test('window hook: closes the session\'s window when it ends, not on /clear', ()
   assert.deepEqual(hookClose({ reason: 'prompt_input_exit' }, [b, off]), [{ browser: 'Safari', closed: 2, left: 0 }]);
   const boom = { name: 'Chrome', close: () => { throw new Error('not running'); } };
   assert.deepEqual(hookClose({ reason: 'other' }, [boom]), []);
-  assert.equal(claudePid({ CLAUDE_PID: '77' }), '77');
-  assert.equal(claudePid({}, pid => pid === process.ppid ? '900 /bin/sh' : '1 /usr/local/bin/claude'), '900');
+});
+
+test('sessionPid: CLAUDE_PID, else the nearest claude or codex parent, else null', () => {
+  assert.equal(sessionPid({ CLAUDE_PID: '77' }), '77');
+  assert.equal(sessionPid({}, pid => pid === process.ppid ? '900 /bin/sh' : '1 /usr/local/bin/claude'), '900');
+  assert.equal(sessionPid({}, pid => pid === process.ppid ? '900 /bin/sh' : '1 /opt/homebrew/bin/codex'), '900');
+  assert.equal(sessionPid({}, () => '1 /bin/zsh'), null);
+  assert.equal(sessionPid({}, () => { throw new Error('no ps'); }), null);
 });

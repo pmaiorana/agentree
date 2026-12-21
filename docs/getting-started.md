@@ -23,7 +23,7 @@ Type `/agentree:start-project`, or just say "I want to start researching my fami
 
 Something narrow works best: "find my great-grandfather Giovanni Rossi's parents; he was born about 1880 in Town X". The agent writes it in the research log's Status block.
 
-Later, `/agentree:plan-next-search` proposes the next searches from what's in the log.
+Later, `/agentree:plan-next-search` proposes the next searches from what's in the log. Every few rounds, `/agentree:synthesize` steps back: it reviews the evidence collected so far without searching, re-ranks what to do next and waits for your OK. Set `"synthesisEvery": 3` in `work` in `agentree.json` to be offered one every 3 rounds.
 
 ## 4. What a research round looks like
 
@@ -40,6 +40,20 @@ You'll be asked to sign in to archive websites in your own browser, to read an u
 ## 5. End of a session
 
 Say "save and wrap up" (the `save-research` skill). The agent writes where things stand and the exact next step, so the next session picks up cleanly. Long sessions cost more, so start a fresh one for each research round.
+
+## Using less of your plan
+
+Reading old handwriting uses a lot of your plan's allowance, and readers running at once use it fastest. On a small plan, set this in `agentree.json`:
+
+```json
+"work": { "readers": 1, "imagesPerRound": 20 }
+```
+
+The agent then fetches at most 20 new images a round, saves, and tells you what's left.
+
+Approval prompts: when Claude Code or Codex asks to approve an agentree command, choose the option that always allows commands starting with it. Keep approving sign-ins one at a time.
+
+The browser setting "Allow JavaScript from Apple Events" lets apps you've allowed to control the browser run scripts in its pages, signed-in sites included. You can turn it off between research sessions.
 
 ## Running unattended (unfinished)
 

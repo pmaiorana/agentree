@@ -23,5 +23,5 @@
   "checks": {
     "statusForbidden": []
   },
-  "work": { "priority": "standard", "readers": 3 }
+  "work": { "priority": "standard", "readers": 3, "imagesPerRound": null, "synthesisEvery": null }
 }
