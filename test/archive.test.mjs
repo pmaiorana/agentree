@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, realpathSync } from 'node:fs';
+import { cpSync, mkdtempSync, mkdirSync, rmSync, writeFileSync, realpathSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { imagePath, listVolumes, missing, ranges, volumeImages } from '../lib/archive.mjs';
+import { archiveFiles, buildManifest, imagePath, listVolumes, missing, parseManifest, ranges, sha256, verifyManifest, volumeImages } from '../lib/archive.mjs';
 import { loadConfig } from '../lib/config.mjs';
 
 function archive() {
@@ -69,4 +69,38 @@ test('CLI', () => {
   assert.equal(run('path', 'familysearch/1234567', '4').stdout.trim(), join(root, 'familysearch/1234567/1234567-4.jpg'));
   assert.equal(run('have', 'familysearch').status, 1);
   assert.equal(run('missing', 'familysearch/1234567', '5', '2').status, 1);
+});
+
+test('manifest: every file with its SHA-256; verify finds missing, changed and extra files in a backup', () => {
+  const { root } = archive();
+  writeFileSync(join(root, '.DS_Store'), 'x');
+  const text = buildManifest(root);
+  const { entries, errors } = parseManifest(text);
+  assert.deepEqual(errors, []);
+  assert.deepEqual([...entries.keys()], archiveFiles(root));
+  assert.ok(!entries.has('.DS_Store'));
+  assert.equal(entries.get('familysearch/1234567/images.txt'), sha256(join(root, 'familysearch/1234567/images.txt')));
+  assert.match(text, /^[0-9a-f]{64} {2}\S/);
+
+  const backup = mkdtempSync(join(tmpdir(), 'backup-'));
+  cpSync(root, backup, { recursive: true });
+  assert.deepEqual(verifyManifest(backup, entries).missing, []);
+  const [first, second] = entries.keys();
+  rmSync(join(backup, first));
+  writeFileSync(join(backup, second), 'changed');
+  writeFileSync(join(backup, 'new.jpg'), 'x');
+  const v = verifyManifest(backup, entries);
+  assert.deepEqual([v.missing, v.changed, v.extra], [[first], [second], ['new.jpg']]);
+  assert.equal(v.ok.length, entries.size - 2);
+  assert.match(parseManifest('nope\n').errors[0], /line 1/);
+
+  const cli = fileURLToPath(new URL('../bin/archive.mjs', import.meta.url));
+  const file = join(backup, '..', `${basename(backup)}.sha256`);
+  let r = spawnSync('node', [cli, 'manifest', file, '--root', root], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(spawnSync('node', [cli, 'verify', file, '--root', root], { encoding: 'utf8' }).status, 0);
+  r = spawnSync('node', [cli, 'verify', file, '--root', backup], { encoding: 'utf8' });
+  assert.equal(r.status, 2);
+  assert.match(r.stdout, /1 missing/);
+  assert.match(r.stdout, /1 changed/);
 });

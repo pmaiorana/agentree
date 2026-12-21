@@ -8,7 +8,8 @@ Batch 1 landed 2026-12-21 (synthesize skill, Question line, image limit, Senior/
 Batch 2:
 - ~~FamilySearch Center visit list and filing photos taken there~~: done 2026-12-21 (`visits.mjs`, markdown export only; print it to PDF from any viewer).
 - ~~Alternate copies (ledger `copy_of`)~~: done 2026-12-21.
-- **Backup manifest** of the record archive (files outside git, with checksums), and a one-page shareable report export.
+- ~~Backup manifest of the record archive~~: done 2026-12-21 (`archive.mjs manifest` / `verify`).
+- **One-page shareable report export.**
 
 Later (decide after the tester re-runs batch 1):
 - Reports, saved queries, a dashboard: ask the tester for real report examples (built by hand in Excel and Access today).

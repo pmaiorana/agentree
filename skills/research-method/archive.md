@@ -32,5 +32,15 @@ Image numbers match the archive's own viewer, so `1234567-2256.jpg` is image 225
 | `have SITE/VOLUME [PREFIX]` | Archived image numbers as ranges, e.g. `95-135, 170-215` |
 | `missing SITE/VOLUME FROM TO [PREFIX]` | Numbers in that span not yet archived; fetch only these |
 | `path SITE/VOLUME N [PREFIX]` | Where image N goes |
+| `manifest [FILE]` | Writes every archive file with its SHA-256 fingerprint to FILE (default: `archive-manifest.sha256` next to the ledger), in the same format as `shasum -a 256` |
+| `verify [FILE]` | Checks the archive against FILE: files missing, changed, or newer than the manifest. With `--root PATH`, checks a backup copy instead |
 
 Use `have` for the "archived" part of a coverage row, and `missing` before a download so nothing is fetched twice.
+
+## Backups
+
+Git doesn't hold the archive, so the user backs it up themselves. When they ask to back up, or say they have:
+1. Run `archive.mjs manifest` and commit the manifest file. Git now records what the archive held.
+2. After they copy the archive, run `archive.mjs verify --root <the copy>`. Tell them what's missing or changed, if anything.
+
+When images are lost, `verify` on the archive itself lists what to restore from a backup or fetch again.
