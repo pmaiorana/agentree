@@ -6,7 +6,7 @@ Ten rounds on Codex + ChatGPT Plus, one colonial-era marriage question, no GEDCO
 Batch 1 landed 2026-12-21 (synthesize skill, Question line, image limit, Senior/Junior and legal-context rules, Codex sessions, docs). Not yet checked on a real Codex session: whether Codex runs the SessionEnd hook at all.
 
 Batch 2:
-- ~~FamilySearch Center visit list and filing photos taken there~~: done 2026-12-21 (`visits.mjs`, markdown export only; print it to PDF from any viewer).
+- ~~FamilySearch Center visit list and filing photos taken there~~: done 2026-12-21 (`visits.mjs`: `fetch` on the laptop at the Center, `export` for a printed list, markdown only). Upgrade notes (`UPGRADING.md`) move existing hand-made lists over.
 - ~~Alternate copies (ledger `copy_of`)~~: done 2026-12-21.
 - ~~Backup manifest of the record archive~~: done 2026-12-21 (`archive.mjs manifest` / `verify`).
 - ~~One-page shareable report~~: done 2026-12-21 (`report` skill, markdown).

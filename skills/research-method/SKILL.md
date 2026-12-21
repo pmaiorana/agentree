@@ -19,7 +19,7 @@ The project's `agentree.json` sets where these live (paths are relative to that 
 | Coverage | `paths.coverage` [`research/COVERAGE.md`] | Every register searched, what was and wasn't read; records not online |
 | Ledger | `paths.ledger` [`research/ledger.jsonl`] | One line per find, with its reading, status and skeptic notes |
 | Register maps | `paths.registers` [`research/register-maps.json`] | Where each register is online, image counts, calibration points (image → date, page, record). Format and commands: `registers.md` next to this file |
-| Visit list | `paths.visits` [`research/visits.jsonl`] | Restricted FamilySearch images to see in person at a Center or affiliate library, and the photos brought back. Format and commands: `visits.md` next to this file |
+| Visit list | `paths.visits` [`research/visits.jsonl`] | Restricted FamilySearch images to get at a Center or affiliate library: downloaded on the laptop there, or from a printed list. Format and commands: `visits.md` next to this file |
 | Name index | `paths.nameIndex` [`research/name-index/`] | Every entry readers have read, hit or not. Format and search: `name-index.md` next to this file |
 | Crops | `paths.crops` [`research/crops/`] | Tight crops of checked entries (the ledger's `crop`); also the reader test set |
 | Tree | `paths.tree` [`research/tree.json`] | The family tree as neutral JSON: confirmed people, families, sources. Format, checker and GEDCOM export: `tree.md` next to this file |
@@ -41,6 +41,7 @@ In an unattended run, don't build an adapter. Log the site and what it holds as 
 
 ## Start of a session
 
+0. Unless agentree already said this session that upgrade notes are waiting, run `node <plugin>/bin/upgrade.mjs check`. If it lists notes, go over them with the user before research (`UPGRADING.md` in the plugin). Skip this in an unattended run.
 1. Read the research log from the top down to the first dated entry (Status, frontier, open questions).
 2. Then read only the last dated entry.
    If the user's message names a line, branch or next step (a pasted resume line), start there. If it names a git branch that isn't the current one, say so and stop.
