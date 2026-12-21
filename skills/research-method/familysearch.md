@@ -51,6 +51,6 @@ Rules it enforces:
 - Index dates are sometimes wrong; the image wins.
 - When an image is refused (HTTP 403), `ark`, `get` and `info` say who may see it. Levels: `Open online`, `Affiliate library OK` (FamilySearch affiliate libraries, often public libraries), `FamilySearch Center or member` (a Center, or a Church member's own account), `FamilySearch Center only`, `Church member only`, `Staff only` (no public access anywhere). `view only` means it can be seen but not saved: photograph the screen. `blocked by FamilySearch's firewall` or `signed-out answer` is not a level: don't write it in coverage; get a fresh token and check again later.
 - Access is per image, not per record or film. The same record can be open in one collection and restricted in another. Check each image you need with `access`.
-- Note every refused image in the coverage file's "Not online" list, with its level and the date checked.
+- Note every refused image in the coverage file's "Not online" list, with its level and the date checked. If it could answer a research question, also add it to the visit list (`visits.md`) so the user can see it in person.
 - Find a town's films with `catalog` and `item`; no browser tab needed. `browser/familysearch.js` (`browser.md`) does the same in a tab, and can download there when the command line is blocked.
 - Record link for the tree or ledger: `https://www.familysearch.org/ark:/61903/<ARK>`.

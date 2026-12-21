@@ -19,6 +19,7 @@ The project's `agentree.json` sets where these live (paths are relative to that 
 | Coverage | `paths.coverage` [`research/COVERAGE.md`] | Every register searched, what was and wasn't read; records not online |
 | Ledger | `paths.ledger` [`research/ledger.jsonl`] | One line per find, with its reading, status and skeptic notes |
 | Register maps | `paths.registers` [`research/register-maps.json`] | Where each register is online, image counts, calibration points (image → date, page, record). Format and commands: `registers.md` next to this file |
+| Visit list | `paths.visits` [`research/visits.jsonl`] | Restricted FamilySearch images to see in person at a Center or affiliate library, and the photos brought back. Format and commands: `visits.md` next to this file |
 | Name index | `paths.nameIndex` [`research/name-index/`] | Every entry readers have read, hit or not. Format and search: `name-index.md` next to this file |
 | Crops | `paths.crops` [`research/crops/`] | Tight crops of checked entries (the ledger's `crop`); also the reader test set |
 | Tree | `paths.tree` [`research/tree.json`] | The family tree as neutral JSON: confirmed people, families, sources. Format, checker and GEDCOM export: `tree.md` next to this file |

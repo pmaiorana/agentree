@@ -6,8 +6,7 @@ Ten rounds on Codex + ChatGPT Plus, one colonial-era marriage question, no GEDCO
 Batch 1 landed 2026-12-21 (synthesize skill, Question line, image limit, Senior/Junior and legal-context rules, Codex sessions, docs). Not yet checked on a real Codex session: whether Codex runs the SessionEnd hook at all.
 
 Batch 2:
-- **FamilySearch Center visit list:** from coverage and register maps, grouped by DGS (keep leading zeros), each frame as "img X of N", purpose, restriction, status; export as markdown or PDF. Separate confirmed restrictions from sign-in or temporary errors.
-- **File images taken at a Center:** match them to DGS and frame, close the list item, resume the branch.
+- ~~FamilySearch Center visit list and filing photos taken there~~: done 2026-12-21 (`visits.mjs`, markdown export only; print it to PDF from any viewer).
 - **Alternate copies:** a ledger `copy_of` field, so a second copy of one record never counts as independent evidence.
 - **Backup manifest** of the record archive (files outside git, with checksums), and a one-page shareable report export.
 
