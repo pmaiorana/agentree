@@ -19,7 +19,7 @@ The plugin folder is `${CLAUDE_PLUGIN_ROOT}`. If that wasn't replaced with a rea
      - `none`: they download images themselves (`browser.md`, "Images you download yourself").
      - For Safari or Chrome, tell them what the setting does: apps they have allowed to control that browser can run scripts in its pages, signed-in sites included. They can turn it off between research sessions; agentree says when it needs it again.
    - Tell them, in one line, how to get fewer approval prompts: when the app asks to approve an agentree command, choose the option that always allows commands starting with it (such as `node …/bin/familysearch.mjs get`). Approve sign-in steps one at a time.
-   - How much usage does their AI plan allow? Don't name plans; offer three levels and set `work` in `agentree.json` (`research-method`, "Working cheaply"). They can change it any time.
+   - How much usage does their AI plan allow? Don't name plans; offer three levels and set `work` in `agentree.json` (`research-method`, "Working cheaply"). Tell them these are suggestions: they can ask for any readers, image limit or synthesis interval, now or later.
      - **Limited** (they often hit usage limits, or are on a lower-priced plan): `"work": { "readers": 1, "imagesPerRound": 20, "synthesisEvery": 3 }`.
      - **Moderate:** `"work": { "readers": 3, "imagesPerRound": 60, "synthesisEvery": 5 }`.
      - **Generous** (they rarely hit limits, or pay per use): `"work": { "readers": 6 }`.
