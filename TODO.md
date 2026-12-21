@@ -1,5 +1,32 @@
 # To do
 
+## Field test feedback (professional genealogist, 2026-12-19)
+Ten rounds on Codex + ChatGPT Plus, one colonial-era marriage question, no GEDCOM. No real names, places or record ids from that test go in the repo; fixtures use made-up names.
+
+Batch 1 (in progress):
+- **Synthesis checkpoint skill.** A round that only reviews evidence already collected: restate the question, find contradictions and circular reasoning, rank pathways, drop or defer weak ones. The user approves the new plan before fetching resumes. Starts on demand, every N rounds (config), or when returns drop or work drifts from the question.
+- **Research question in the Status block,** checked at the end of each round: how would each next search close the gap? Collateral leads become separate branches.
+- **Images-per-round limit** in `work`, a checkpoint before costly fetches, and a note that 1 reader suits small plans.
+- **Legal context rule:** when a record's meaning depends on the law of its time and place (dower, inheritance, guardianship, land), look it up and cite it.
+- **Senior / Junior are dated labels,** not fixed parts of a name or proof of kinship.
+- **SessionEnd hook under Codex:** `bin/window-hook.mjs` only finds a `claude` process, so under Codex it does nothing and agentree's browser windows stay open.
+- **Docs:** suggested allow-list for Codex and Claude Code to cut approval prompts; turning off Safari's automation setting after research.
+- **Name search:** check reversed given-name order (Karl Ludwig ↔ Ludwig Karl) and accents (ü ↔ u, ue) in `names.mjs` and `tree.mjs find`.
+
+Batch 2:
+- **FamilySearch Center visit list:** from coverage and register maps, grouped by DGS (keep leading zeros), each frame as "img X of N", purpose, restriction, status; export as markdown or PDF. Separate confirmed restrictions from sign-in or temporary errors.
+- **File images taken at a Center:** match them to DGS and frame, close the list item, resume the branch.
+- **Alternate copies:** a ledger `copy_of` field, so a second copy of one record never counts as independent evidence.
+- **Backup manifest** of the record archive (files outside git, with checksums), and a one-page shareable report export.
+
+Later (decide after the tester re-runs batch 1):
+- Reports, saved queries, a dashboard: ask the tester for real report examples (built by hand in Excel and Access today).
+- Provisional same-name identities outside the tree: lifespans, places, associates, reversible split/merge.
+- Land tract ids and chains of title.
+- Archive registry as data (place, years, record types, access, citation), so genealogists can add entries without code. Requested sites: American Ancestors (NEHGS), NYG&B, Fulton History, Portal to Texas History, state archives of the original colonies.
+- Search of the user's own PDF and book library, local only.
+- Stress test on a large tree (~14,000 people), on the tester's machine only.
+
 ## Archives
 - **Next adapters: African American research first,** before more European archives. Probed 2026-11-12 from the command line:
   - Smithsonian: skip for now. Checked 2026-11-12: the Open Access API (works with `DEMO_KEY`, 10 requests an hour) holds museum objects, about 40 Freedmen's Bureau items, not the transcribed records. The Transcription Center, which holds those, answers 403 from the command line.
