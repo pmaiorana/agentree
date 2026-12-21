@@ -7,7 +7,7 @@ Batch 1 landed 2026-12-21 (synthesize skill, Question line, image limit, Senior/
 
 Batch 2:
 - ~~FamilySearch Center visit list and filing photos taken there~~: done 2026-12-21 (`visits.mjs`, markdown export only; print it to PDF from any viewer).
-- **Alternate copies:** a ledger `copy_of` field, so a second copy of one record never counts as independent evidence.
+- ~~Alternate copies (ledger `copy_of`)~~: done 2026-12-21.
 - **Backup manifest** of the record archive (files outside git, with checksums), and a one-page shareable report export.
 
 Later (decide after the tester re-runs batch 1):

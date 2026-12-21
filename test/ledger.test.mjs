@@ -52,6 +52,24 @@ test('a lead cannot be on the tree', () => {
   assert.deepEqual(errors, ['line 1 (L001): on the tree but status is not confirmed']);
 });
 
+test('copy_of names the original: another line, not itself a copy', () => {
+  assert.deepEqual(checkLedger(lines(ok, { ...ok, id: 'L002', copy_of: 'L001' })).errors, []);
+  const { errors } = checkLedger(lines(
+    ok,
+    { ...ok, id: 'L002', copy_of: 'L001' },
+    { ...ok, id: 'L003', copy_of: 'L002' },
+    { ...ok, id: 'L004', copy_of: 'L004' },
+    { ...ok, id: 'L005', copy_of: 'L099' },
+    { ...ok, id: 'L006', copy_of: 1 },
+  ));
+  assert.deepEqual(errors, [
+    'line 6 (L006): "copy_of" must be a string',
+    'line 3 (L003): "copy_of" names L002, itself a copy of L001; name L001',
+    'line 4 (L004): "copy_of" names its own line',
+    'line 5 (L005): "copy_of" names L099, which isn\'t in the ledger',
+  ]);
+});
+
 test('needs_user and review are checked', () => {
   const good = checkLedger(lines(
     { ...ok, review: 'pending' },

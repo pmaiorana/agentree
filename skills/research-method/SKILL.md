@@ -65,6 +65,7 @@ Rules:
 - A matching name alone is never proof. Common names need the exhaustive search before anything is added.
 - Leads, theories and "probably the same person" go in the log and ledger, never on the tree.
 - One exception: a **hard-to-read name** in an otherwise confirmed record may go on the tree marked as probable (an asterisk), only after trying to confirm it has hit a dead end. The mark comes off when a second record confirms the reading.
+- **A copy is not a second record.** Another filming, a transcript, an index entry or a clerk's copy of a record already in the ledger adds no new evidence: log it with `copy_of` set to the first line's id (`ledger.md`). A record made separately at the time, such as the civil act and the church entry for one marriage, is not a copy.
 
 ## Workflow for every find
 

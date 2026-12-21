@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Ledger: a new `copy_of` field marks a find as another copy of a record already logged (another filming, a transcript, an index entry), so it never counts as a second, independent record. The commit check makes sure it names the original's line.
 - New FamilySearch visit list (`visits.mjs`): restricted images that can only be seen at a FamilySearch Center or affiliate library, grouped by where they can be seen and by film, each as "img X of N" with what to look for. Export it to take on a visit; when you come back, `visits.mjs file` puts each photo in the record archive (iPhone HEIC photos become JPEG) and the agent reads it. Sign-in and firewall errors can't go on the list, only real restrictions.
 - New `synthesize` skill: a round that reviews the evidence already collected without searching or downloading. It checks for conflicts, circular reasoning and loose leads, re-ranks the next searches, and waits for your OK before fetching again. Set `work.synthesisEvery` in `agentree.json` to be offered one every few rounds; the agent also offers one when rounds stop finding anything or drift from the question.
 - Research log: a "Question" line in the Status block holds the research question, and each next search says how it could answer it. Research on other people that can't answer it becomes a deferred lead, worked only with your OK.

@@ -34,6 +34,7 @@ Check it with `node <plugin>/bin/checkledger.mjs [file]`. With no file, it uses 
 | `spelling_seen` | The surname spelling as written |
 | `reading_by` | Who read it: `me`, `reader`, `user`, or e.g. `reader, checked by me on the crop` |
 | `proof` | `direct`, `indirect` or `—` (not proven). A note may follow: `indirect: both parents named as a couple` |
+| `copy_of` | The id of the ledger line for the original, when this line is another copy of the same record: another filming, a transcript, an index entry, a clerk's copy. It counts as the same evidence, never a second record. Point at the original, not at another copy. A record made separately at the time (the civil act and the church entry for one marriage) is not a copy |
 | `skeptic` | Result of the skeptic pass: implied birth years, conflicts checked, same-name search, and any user decision with its date |
 
 **Unattended runs** (`SKILL.md`, "Unattended runs")

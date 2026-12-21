@@ -10,7 +10,7 @@ The rules are in the `research-method` skill. Read it first. `<plugin>` is the a
 A synthesis round fetches nothing. No archive searches, downloads, web searches or readers on new pages. Read only the project's own files: research log, ledger, coverage, register maps, and crops of finds.
 
 1. **The question.** Read the Status block's "Question" line. If there is none, ask the user for the research question in one sentence and add it.
-2. **The evidence.** List every ledger line that bears on the question, in a table: what it says, original or copy, direct or indirect, and whether it is independent. Two transcriptions of one record, or two copies of one image, count as one.
+2. **The evidence.** List every ledger line that bears on the question, in a table: what it says, original or copy, direct or indirect, and whether it is independent. Two transcriptions of one record, or two copies of one image, count as one: a line with `copy_of` counts with its original. Mark any copy you find that has no `copy_of` yet.
 3. **Problems.** Look for:
    - records that conflict (ages, places, names, dates);
    - circular reasoning: a conclusion that rests on something earlier work only assumed;
