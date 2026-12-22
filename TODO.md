@@ -5,6 +5,8 @@ Ten rounds on Codex + ChatGPT Plus, one colonial-era marriage question, no GEDCO
 
 Batch 1 landed 2026-12-21 (synthesize skill, Question line, image limit, Senior/Junior and legal-context rules, Codex sessions, docs). Not yet checked on a real Codex session: whether Codex runs the SessionEnd hook at all.
 
+- "Is your research saved?" under Codex: the check counts research work (reader agents, images viewed, downloads) from Claude Code's session transcript (`lib/worklog.mjs`, `newestTranscript`). Codex keeps its transcripts elsewhere, in another format, so there the check only sees uncommitted files and never "work not yet documented". The tester saw it as "transcript check unavailable". Read Codex's transcripts too, or say plainly that the check is partial there.
+
 Batch 2:
 - ~~FamilySearch Center visit list and filing photos taken there~~: done 2026-12-21 (`visits.mjs`: `fetch` on the laptop at the Center, `export` for a printed list, markdown only). Upgrade notes (`UPGRADING.md`) move existing hand-made lists over.
 - ~~Alternate copies (ledger `copy_of`)~~: done 2026-12-21.
