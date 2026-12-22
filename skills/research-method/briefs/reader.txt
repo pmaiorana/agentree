@@ -19,6 +19,6 @@ HITS: save one tight crop as <crop folder>/<your reader name>-<img><L|R>.jpg; gi
 HIT LINES (hits only): get the entry's line boxes with `python3 <plugin>/tools/lines.py <image> x0 y0 x1 y1` (the hit's box), match your reading to them line by line, and fix any line it merged or split. Save <crop folder>/<your reader name>-<img><L|R>.json: {"box": "<hit box>", "lines": [{"text": "<line as written, [?] for unclear>", "en": "<short English>", "box": "<line box>"}]}. Don't put the lines in your final answer.
 Do not delete or change any image. Do not download anything.
 
-FINAL ANSWER under 180 words: images and date range covered, hits (image, side, box, reading), duplicates skipped, unreadable or skimmed parts, any image views that failed.
+FINAL ANSWER under 180 words: your exact model id (or "unknown"), images and date range covered, hits (image, side, box, reading), duplicates skipped, unreadable or skimmed parts, any image views that failed.
 
 Your images: <files>. Crop folder: <folder>. Notes file: <notes file>. Reader name: <name>.

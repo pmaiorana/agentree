@@ -32,7 +32,7 @@ Check it with `node <plugin>/bin/checkledger.mjs [file]`. With no file, it uses 
 | `box` | The entry's position on the image, as fractions: `"x0,y0,x1,y1"` or `[x0, y0, x1, y1]` |
 | `crop` | File name of the tight crop of the entry |
 | `spelling_seen` | The surname spelling as written |
-| `reading_by` | Who read it: `me`, `reader`, `user`, or e.g. `reader, checked by me on the crop` |
+| `reading_by` | Who read it: `me`, `reader`, `user`, or e.g. `reader (claude-sonnet-5-5), checked by me on the crop`. For a reader, give the exact model id: from its final answer, or `batch.json` for the batch reader. If it isn't known, write `reader` alone; don't guess |
 | `proof` | `direct`, `indirect` or `—` (not proven). A note may follow: `indirect: both parents named as a couple` |
 | `copy_of` | The id of the ledger line for the original, when this line is another copy of the same record: another filming, a transcript, an index entry, a clerk's copy. It counts as the same evidence, never a second record. Point at the original, not at another copy. A record made separately at the time (the civil act and the church entry for one marriage) is not a copy |
 | `skeptic` | Result of the skeptic pass: implied birth years, conflicts checked, same-name search, and any user decision with its date |
@@ -79,5 +79,5 @@ Other fields are allowed.
 ## Example
 
 ```json
-{"id":"L042","date_logged":"2026-03-14","question":"Q3","person":"Anna Rossi","source":"Parish of St. Mary, baptisms 1750, f.12v","image":"https://www.familysearch.org/ark:/61903/3:1:XXXX; archive/familysearch/1234567/1234567-0123.jpg","page_type":"register","box":"0.12,0.40,0.55,0.52","crop":"review-1750-anna-rossi.jpg","verbatim":"Anna filia Petri Rossi et Mariae [?]oni coniugum","spelling_seen":"Rossi","reading_by":"reader, checked by me on the crop","status":"confirmed","proof":"direct","skeptic":"Born 1750; her 1772 marriage gives age 22, fits. Only Pietro Rossi × Maria in the parish 1740–60 (coverage row 14).","on_tree":true}
+{"id":"L042","date_logged":"2026-03-14","question":"Q3","person":"Anna Rossi","source":"Parish of St. Mary, baptisms 1750, f.12v","image":"https://www.familysearch.org/ark:/61903/3:1:XXXX; archive/familysearch/1234567/1234567-0123.jpg","page_type":"register","box":"0.12,0.40,0.55,0.52","crop":"review-1750-anna-rossi.jpg","verbatim":"Anna filia Petri Rossi et Mariae [?]oni coniugum","spelling_seen":"Rossi","reading_by":"reader (claude-sonnet-5-5), checked by me on the crop","status":"confirmed","proof":"direct","skeptic":"Born 1750; her 1772 marriage gives age 22, fits. Only Pietro Rossi × Maria in the parish 1740–60 (coverage row 14).","on_tree":true}
 ```

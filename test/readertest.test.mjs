@@ -31,6 +31,8 @@ test('isChecked', () => {
   assert.equal(isChecked({ status: 'lead', reading_by: 'reader, checked by me on the crop' }), true);
   assert.equal(isChecked({ status: 'lead', reading_by: 'user' }), true);
   assert.equal(isChecked({ status: 'lead', reading_by: 'reader rd4 (Sonnet)' }), false);
+  assert.equal(isChecked({ status: 'lead', reading_by: 'reader (claude-sonnet-5-5)' }), false);
+  assert.equal(isChecked({ status: 'lead', reading_by: 'reader (claude-sonnet-5-5), checked by me on the crop' }), true);
   assert.equal(isChecked({ status: 'lead' }), false);
 });
 
