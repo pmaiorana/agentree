@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Batch reader: `opus` is now Opus 5.6. On 60 checked crops it read about as well as Opus 5.5 (69% of key words against 68%), at about 40% lower cost.
 
 ## 0.3.0 (2026-12-21)
 - Batch reader: `sonnet`, the default, is now Sonnet 5.6. On 60 checked crops it found 68% of key words against 64% for Sonnet 5.5, at about 30% lower cost.

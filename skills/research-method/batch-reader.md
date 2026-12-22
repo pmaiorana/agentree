@@ -41,15 +41,19 @@ readertest.mjs score <scratch>/rt-sonnet
 
 Use a fresh OUTDIR for each model or setting, then compare the scores and the cost per 1,000 images.
 
-## Sonnet 5.6 against 5.5 (2026-12-21, 60 checked crops from two projects, `--lang latin,italian`)
+## The 5.6 models against 5.5 (2026-12-21, 60 checked crops from two projects, `--lang latin,italian`)
 
 | Reader | Key words found | US$ per 1,000 crops |
 |---|---|---|
+| Session reader, Sonnet 5.6 (could zoom) | 71% | subscription |
+| Batch, Opus 5.6, default effort | 69% | 7.71 |
+| Batch, Opus 5.5, default effort | 68% | 13.05 |
 | Batch, Sonnet 5.6, medium effort (its default) | 68% | 4.44 |
 | Batch, Sonnet 5.6, `--effort high` | 68% | 7.44 |
 | Batch, Sonnet 5.5, high effort (its default) | 64% | 6.35 |
 
 - `sonnet` now means Sonnet 5.6. Leave `--effort` off: high cost more and didn't read better.
+- `opus` now means Opus 5.6. It scored about the same as Sonnet 5.6 and cost about 70% more, so Sonnet stays the default.
 - These are different crops from the table below, so don't compare scores between the two.
 
 ## What testing showed (2026-11-01, 30 checked crops of 1700s–1800s Latin and Italian church and civil records)
