@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Batch reader: `sonnet`, the default, is now Sonnet 5.6. On 60 checked crops it found 68% of key words against 64% for Sonnet 5.5, at about 30% lower cost.
 - Ledger: `reading_by` now records the exact model that read a record, e.g. `reader (claude-sonnet-5-5)`, so you know which readings to re-check after a model upgrade. The agent runs the reader test again when the reader model changes.
 - New `report` skill: a one-page report to share, with the research question, the answer so far and how sure it is, the records behind it with citations, conflicts, and what's still open. Living people are left out.
 - Record archive backups: `archive.mjs manifest` lists every archived file with a SHA-256 fingerprint, kept in git; `archive.mjs verify --root <backup>` checks a backup copy against it and lists missing or changed files.

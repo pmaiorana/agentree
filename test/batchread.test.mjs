@@ -24,7 +24,7 @@ test('mediaType', () => {
 test('buildRequest: cached prompt, base64 image, optional effort', () => {
   const r = buildRequest({ id: 'L001', image: '/a.jpg' }, { model: MODELS.sonnet, effort: 'low', readImage: () => Buffer.from('img') });
   assert.equal(r.custom_id, 'L001');
-  assert.equal(r.params.model, 'claude-sonnet-5-5');
+  assert.equal(r.params.model, 'claude-sonnet-5-6');
   assert.deepEqual(r.params.output_config, { effort: 'low' });
   assert.deepEqual(r.params.system[0].cache_control, { type: 'ephemeral' });
   const img = r.params.messages[0].content[0];
@@ -47,7 +47,7 @@ test('textOf joins text blocks and skips thinking', () => {
 test('usage and cost', () => {
   const u = addUsage(addUsage(emptyUsage(), { input_tokens: 1e6, output_tokens: 2e5 }), { input_tokens: 0, cache_read_input_tokens: 1e6 });
   assert.deepEqual(u, { input: 1e6, output: 2e5, cacheRead: 1e6, cacheWrite: 0 });
-  assert.equal(costOf('claude-sonnet-5-5', u), 1 + 1 + 0.1);
+  assert.equal(costOf(MODELS.sonnet, u), 2.05);
   assert.equal(costOf('unknown', u), null);
 });
 
