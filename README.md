@@ -27,7 +27,8 @@ We're extremely appreciative of these services for opening their archives and th
 | **Document Reviewer** | Old handwriting can be hard to read, and some decisions need a human in the loop. When the agent gets stuck confirming a name or family connection, it can present the document in an interface optimized for document review, featuring: a resizeable scan of the document, transcribed and translated, with the word in question highlighted, and tools for reading faded ink (brightness/contrast, magnifying loupe) and comparing letterforms across words. Your agent sees what you're looking at and can point things out on your screen, so you can work through it together. |
 | **Family Tree Visualizations** | Render your family tree in a classic vertical hierarchy, a fan chart, or plain text. Import and export GEDCOM, the standard family tree file format used by sites like Ancestry or MyHeritage. |
 | **Unattended runs** (unfinished, off by default) | `run-unattended` keeps the agent researching, round after round, until it reaches a limit on time or tokens, set by you (Claude Code only). It doesn't get blocked on dead-ends; it will save any questions to review with you later, and move on to the next priority in the queue. `review-queue` walks you through the open questions and findings afterward. |
-| **Task skills** | `start-project`, `save-research`, `plan-next-search`, `synthesize`, `report`, `review-ancestry-hints`, `check-tree`, `recheck-finds`. Start a common job by name, e.g. `/agentree:plan-next-search` |
+| **Family booklet** | A printable PDF of the research to give to relatives: record pictures, how sure each find is, a tree chart, and numbered questions with room to write. Their answers come back in as leads, each kept in their own words. Or print it without the questions, as an update. See [The family booklet](#the-family-booklet) |
+| **Task skills** | `start-project`, `save-research`, `plan-next-search`, `synthesize`, `report`, `family-booklet`, `review-ancestry-hints`, `check-tree`, `recheck-finds`. Start a common job by name, e.g. `/agentree:plan-next-search` |
 
 To see what a project looks like a few sessions in, open `examples/sample-project/`.
 
@@ -46,6 +47,19 @@ Pick any two people to see how they're related, through shared ancestors or thro
 The fan chart shows one person's ancestors in rings, with empty wedges for parents not yet found:
 
 ![A fan chart of Anna Roosevelt's ancestors](docs/images/fan.png)
+
+## The family booklet
+
+Relatives often know what no archive holds: a grandmother's maiden name, who is in the old photograph, a box of letters. `/agentree:family-booklet` makes a PDF to print or email and works their answers back into the research:
+
+![Two pages of the sample project's booklet: questions for the family, and records with their badges](docs/images/booklet.png)
+
+- It fits whatever stage the research is at. Early on it is mostly questions; later it leads with what's proven, and each new edition lists what changed since the last.
+- Every record carries a badge from the ledger (Confirmed, Lead, Open question, Ruled out), so readers can see what is proven and what isn't.
+- Answers can be written on the page, or sent back on a plain-text form by email. Each is saved in the person's own words and logged as a lead, never as proof.
+- It stops if it would name someone the tree treats as living.
+
+The sample project has one: `examples/sample-project/research/booklet/booklet.typ`. To build it, run `node ../../bin/booklet.mjs build` in `examples/sample-project/`.
 
 ## Archive adapters
 
@@ -87,6 +101,7 @@ agentree can operate "headless" and browse some websites behind the scenes, but 
 - Claude Code, or Codex 0.166+ (experimental, see below)
 - Node 22+
 - Python 3.9+ with Pillow, for the image tools: `python3 -m pip install pillow` (on Windows: `py -m pip install pillow`)
+- For the family booklet only: [Typst](https://typst.app/open-source/), as `python3 -m pip install typst`, the `typst` command, or through [uv](https://docs.astral.sh/uv/)
 - For archives that only show images when you're signed in: on a Mac, your own Safari (sign in once; every session uses it; the agent opens pages in its own window there), or your own Chrome the same way, or Chrome with Claude in Chrome. Setup: `skills/research-method/browser.md`. Without one, you can download the images yourself.
 - Tested on macOS and Linux. Windows passes the tests but hasn't run a real session yet.
 

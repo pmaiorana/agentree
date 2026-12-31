@@ -1,6 +1,6 @@
 ---
 name: report
-description: Write a one-page genealogy research report to share - the question, the answer so far, the evidence with citations, what is still open - from the project's own files. Use when the user asks for a report, a summary to share or send, a write-up of what's been found, or something to show family or a client.
+description: Write a one-page genealogy research report to share - the question, the answer so far, the evidence with citations, what is still open - from the project's own files. Use when the user asks for a report, a summary to share or send, a write-up of what's been found, or something to show a client. For a printed booklet for relatives, or to ask them questions, use family-booklet.
 ---
 
 # One-page report
