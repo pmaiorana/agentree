@@ -6,12 +6,13 @@
 //   ledger.mjs queue --after ID       Ledger ids that rest on line ID (later finds about the ancestors it reached)
 //   ledger.mjs renumber [--base REF] [--dry-run]
 //                                     After a merge: give this branch's lines whose ids clash with the base's
-//                                     the next free ids, in the ledger, tree, log and coverage (ledger.md)
+//                                     the next free ids, in the ledger, tree, log, coverage and family booklet (ledger.md)
 // With no file, uses paths.ledger (and paths.tree) from the nearest agentree.json.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 import { checkLedgerFile, hintIds } from '../lib/ledger.mjs';
+import { files as bookletFiles } from '../lib/booklet.mjs';
 import { loadConfig } from '../lib/config.mjs';
 import { builtOn, reviewQueue } from '../lib/queue.mjs';
 import { clashes, lostIds, swapIds } from '../lib/renumber.mjs';
@@ -52,7 +53,8 @@ function renumber(args) {
   if (!Object.keys(map).length) { console.log(`No clashing ids (base: ${base}).`); return; }
   for (const [from, to] of Object.entries(map)) console.log(`${from} -> ${to}`);
   const dry = args.includes('--dry-run');
-  for (const file of [cfg.paths.ledger, cfg.paths.tree, cfg.paths.log, cfg.paths.coverage]) {
+  const booklet = bookletFiles(cfg);
+  for (const file of [cfg.paths.ledger, cfg.paths.tree, cfg.paths.log, cfg.paths.coverage, booklet.text, booklet.replies]) {
     if (!existsSync(file)) continue;
     const text = readFileSync(file, 'utf8');
     if (/^<{7}( |$)/m.test(text)) throw new Error(`${file} still has merge conflict marks. Resolve them, then run this again.`);

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- New `family-booklet` skill and `booklet.mjs`: a printable PDF of the research for relatives, with record pictures, a badge for how sure each find is, a tree chart and numbered questions with room to write. Dated editions list what changed since the last, and `--update` leaves out the questions. Relatives' answers are saved in their own words, then logged as leads. It stops if it would name someone the tree treats as living. Needs Typst (`python3 -m pip install typst`, the `typst` command, or uv).
 
 ## 0.3.1 (2026-12-21)
 - Batch reader: `opus` is now Opus 5.6. On 60 checked crops it read about as well as Opus 5.5 (69% of key words against 68%), at about 40% lower cost.

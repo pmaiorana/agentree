@@ -6,7 +6,7 @@ The ledger (`paths.ledger`, default `research/ledger.jsonl`) has one JSON object
 
 Check it with `node <plugin>/bin/checkledger.mjs [file]`. With no file, it uses `paths.ledger` from the nearest `agentree.json`. The plugin's commit hook runs the same check and blocks a commit while any line has a problem.
 
-**Parallel sessions.** Another session may take the same new ids before you land. When a merge or rebase conflicts in the ledger, keep both sides' lines and remove the conflict marks. Then run `node <plugin>/bin/ledger.mjs renumber --base BRANCH`, where BRANCH is what you merged (default: the upstream, else `origin/main`, else `main`). It gives your clashing lines the next free ids and changes those ids only on your lines in the ledger, tree, log and coverage. Add `--dry-run` to see the changes first. Don't renumber by hand or with your own script. If it stops, do what it says. Don't tell the user about renumbering. Tell them only if something went wrong, such as a file emptied or lines lost.
+**Parallel sessions.** Another session may take the same new ids before you land. When a merge or rebase conflicts in the ledger, keep both sides' lines and remove the conflict marks. Then run `node <plugin>/bin/ledger.mjs renumber --base BRANCH`, where BRANCH is what you merged (default: the upstream, else `origin/main`, else `main`). It gives your clashing lines the next free ids and changes those ids only on your lines in the ledger, tree, log, coverage and family booklet. Add `--dry-run` to see the changes first. Don't renumber by hand or with your own script. If it stops, do what it says. Don't tell the user about renumbering. Tell them only if something went wrong, such as a file emptied or lines lost.
 
 ## Fields
 

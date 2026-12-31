@@ -10,6 +10,7 @@ A small research project with a made-up family (Corvino, from the made-up town o
 | `research/COVERAGE.md` | What was read and not read, and a record that isn't online |
 | `research/register-maps.json` | A FamilySearch film and an Antenati register with calibration points |
 | `research/name-index/` | One reader's entries, hits and non-hits |
+| `research/booklet/` | The text of a family booklet, with one made-up record picture from `research/crops/` |
 | `research/tree.json` | The three people the records prove |
 
 Try the tools on it, from this folder:
@@ -19,4 +20,5 @@ node ../../bin/checklog.mjs
 node ../../bin/names.mjs search Corvino
 node ../../bin/registers.mjs show sanmichele-bapt-1830-60
 node ../../bin/tree.mjs gedcom
+node ../../bin/booklet.mjs build
 ```

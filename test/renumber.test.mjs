@@ -78,6 +78,9 @@ test('ledger.mjs renumber fixes ledger, tree and log after a merge, and keeps th
   // Our merged result: both sides kept, so L002 is used twice.
   files(text(L1, L2base, L2ours), [src('s1', 'L001'), src('s2', 'L002'), src('s3', 'L002')], '# Log\n- L001 read.\n- L002 Pietro.\n- L002 Maria.\n');
 
+  mkdirSync(join(dir, 'research/booklet'));
+  writeFileSync(join(dir, 'research/booklet/booklet.typ'), '#record("L002")[Maria]\n');
+
   const bin = fileURLToPath(new URL('../bin/ledger.mjs', import.meta.url));
   const r = spawnSync('node', [bin, 'renumber', '--base', 'main'], { cwd: dir, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
@@ -86,6 +89,7 @@ test('ledger.mjs renumber fixes ledger, tree and log after a merge, and keeps th
   assert.equal(read('ledger.jsonl'), text(L1, L2base, line('L003', 'Maria Bianchi', { skeptic: 'see L003 image' })));
   assert.equal(read('tree.json'), tree([src('s1', 'L001'), src('s2', 'L002'), src('s3', 'L003')]));
   assert.equal(read('RESEARCH-LOG.md'), '# Log\n- L001 read.\n- L002 Pietro.\n- L003 Maria.\n');
+  assert.equal(read('booklet/booklet.typ'), '#record("L003")[Maria]\n');
 
   // A ledger over 1 MB (Node's default limit on a command's output) is read in full.
   const pad = 'x'.repeat(2000);

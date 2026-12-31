@@ -17,4 +17,4 @@ agentree never asks for or stores archive passwords. Sign in in your own browser
 
 ## Living people
 
-Family trees name living people. The tree file marks anyone born in the last 100 years with no death as living, and GEDCOM output gives them only a name, sex and family links: no dates, places or records (`skills/research-method/tree.md`). Check this before publishing a tree. Keep your research folder private if it holds living people's records.
+Family trees name living people. The tree file marks anyone born in the last 100 years with no death as living, and GEDCOM output gives them only a name, sex and family links: no dates, places or records (`skills/research-method/tree.md`). Check this before publishing a tree. The family booklet stops if it would name someone the tree treats as living, but it can't know about people who aren't on the tree, or see names in a picture: read it before you share it. Its `replies.jsonl` holds what relatives wrote, with their names. Keep your research folder private if it holds living people's records.
